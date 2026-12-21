@@ -5,6 +5,11 @@
 
 const SANDBOX_BASE_URL = "https://api-sandbox.ratehawk.com";
 const DEFAULT_PRODUCTION_BASE_URL = "https://api.ratehawk.com";
+/**
+ * ETG serves the Content API (hotel names, photos, addresses) in production on
+ * api.worldota.net; api.ratehawk.com answers it with endpoint_not_found.
+ */
+const DEFAULT_PRODUCTION_CONTENT_BASE_URL = "https://api.worldota.net";
 
 export type RateHawkEnvironment = "sandbox" | "production";
 
@@ -41,6 +46,13 @@ function baseUrl(): string {
   return ratehawkEnvironment() === "production"
     ? DEFAULT_PRODUCTION_BASE_URL
     : SANDBOX_BASE_URL;
+}
+
+/** Host for Content API calls (/api/content/v1/...). Sandbox keeps the API host. */
+export function contentBaseUrl(): string {
+  const configured = process.env["RATEHAWK_CONTENT_BASE_URL"]?.trim().replace(/\/+$/, "");
+  if (configured) return configured;
+  return ratehawkEnvironment() === "production" ? DEFAULT_PRODUCTION_CONTENT_BASE_URL : baseUrl();
 }
 
 function basicAuthHeader(username: string, password: string): string {
@@ -297,9 +309,10 @@ async function postViaProxy(
 async function sendRateHawk(
   path: string,
   body: unknown,
+  base: string = baseUrl(),
 ): Promise<{ url: string; requestBody: unknown; response: SimpleResponse }> {
   const { username, password } = readCredentials();
-  const url = `${baseUrl()}${path.startsWith("/") ? path : `/${path}`}`;
+  const url = `${base}${path.startsWith("/") ? path : `/${path}`}`;
   const requestBody = await enrichBookingFinishGuests(path, body);
 
   const headers = {
@@ -326,8 +339,9 @@ async function sendRateHawk(
 export async function ratehawkRequest<T>(
   path: string,
   body: unknown,
+  options?: { baseUrl?: string },
 ): Promise<RateHawkResponse<T>> {
-  const { response } = await sendRateHawk(path, body);
+  const { response } = await sendRateHawk(path, body, options?.baseUrl);
 
   let payload: RateHawkResponse<T> | null = null;
   try {
@@ -379,8 +393,12 @@ export async function ratehawkExchange(path: string, body: unknown): Promise<Rat
 }
 
 /** Convenience helper for endpoints where only the `data` object is needed. */
-export async function ratehawkFetch<T>(path: string, body: unknown): Promise<T | null> {
-  const payload = await ratehawkRequest<T>(path, body);
+export async function ratehawkFetch<T>(
+  path: string,
+  body: unknown,
+  options?: { baseUrl?: string },
+): Promise<T | null> {
+  const payload = await ratehawkRequest<T>(path, body, options);
   return payload.data ?? null;
 }
 

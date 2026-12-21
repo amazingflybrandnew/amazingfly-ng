@@ -3,7 +3,12 @@
  * Supports regular region search plus direct HID search used during certification.
  */
 
-import { RateHawkApiError, RateHawkAuthError, ratehawkFetch } from "@/lib/ratehawk.server";
+import {
+  RateHawkApiError,
+  RateHawkAuthError,
+  contentBaseUrl,
+  ratehawkFetch,
+} from "@/lib/ratehawk.server";
 import type {
   CancellationPenalty,
   CancellationPolicy,
@@ -515,11 +520,15 @@ async function fetchHotelInfo(refs: string[]): Promise<Map<string, RhHotelInfo>>
   const hids = missing.flatMap((ref) => (ref.hid ? [ref.hid] : []));
   const ids = missing.flatMap((ref) => (ref.id ? [ref.id] : []));
   try {
-    const content = await ratehawkFetch<RhHotelInfo[]>("/api/content/v1/hotel_content_by_ids/", {
-      ...(hids.length ? { hids } : {}),
-      ...(ids.length ? { ids } : {}),
-      language: "en",
-    });
+    const content = await ratehawkFetch<RhHotelInfo[]>(
+      "/api/content/v1/hotel_content_by_ids/",
+      {
+        ...(hids.length ? { hids } : {}),
+        ...(ids.length ? { ids } : {}),
+        language: "en",
+      },
+      { baseUrl: contentBaseUrl() },
+    );
     const rows: { key: string; content: RhHotelInfo }[] = [];
     for (const hotel of content ?? []) {
       const trimmed = trimHotelInfo(hotel);
