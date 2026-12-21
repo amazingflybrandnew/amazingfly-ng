@@ -71,6 +71,8 @@ export type BookingReview = {
     paymentType: HotelReviewPaymentType | null;
     paymentRequiresCard: boolean;
     paymentRequiresCvc: boolean;
+    /** True only while the site uses the RateHawk test (sandbox) key. */
+    ratehawkSandbox: boolean;
   } | null;
   transaction: PaymentTransaction | null;
 };
@@ -226,6 +228,7 @@ export async function loadBookingReview(
           paymentType: hotelPaymentType(row["hotel_payment_type"]),
           paymentRequiresCard: Boolean(row["hotel_payment_requires_card"]),
           paymentRequiresCvc: Boolean(row["hotel_payment_requires_cvc"]),
+          ratehawkSandbox: (await import("../ratehawk.server")).isRateHawkSandbox(),
         }
       : null,
     transaction: transactions[0] ?? null,

@@ -266,7 +266,8 @@ function PassengerDetailsPage() {
             </div>
           </section>
 
-          {isPayAtProperty ? (
+          {/* Test scenarios for RateHawk certification: only while on the sandbox key. */}
+          {isPayAtProperty && review.data?.hotel?.ratehawkSandbox ? (
             <details className="glass-card rounded-3xl p-5">
               <summary className="cursor-pointer text-sm font-bold text-navy">RateHawk sandbox certification</summary>
               <p className="mt-2 text-xs text-muted-foreground">
