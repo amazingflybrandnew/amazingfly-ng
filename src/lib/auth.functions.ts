@@ -147,8 +147,9 @@ export const signInCustomer = createServerFn({ method: "POST" })
 
 export const signOutCustomer = createServerFn({ method: "POST" }).handler(
   async (): Promise<{ ok: true }> => {
-    const { clearSessionCookies } = await import("./auth.server");
-    clearSessionCookies();
+    // Ends the session in Supabase too, so the tokens cannot be reused.
+    const { endCurrentSession } = await import("./auth.server");
+    await endCurrentSession();
     return { ok: true };
   },
 );
@@ -199,6 +200,9 @@ const { error } = await client.auth.updateUser({
   password: data.password,
 });
     if (error) return { ok: false, message: error.message };
+    // A new password signs the account out on every device.
+    const { revokeSession } = await import("./auth.server");
+    await revokeSession(data.access_token, "global");
     return { ok: true, signedIn: false, message: "Password updated. You can sign in now." };
   });
 
