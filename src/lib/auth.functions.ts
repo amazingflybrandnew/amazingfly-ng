@@ -33,6 +33,13 @@ export const signUpCustomer = createServerFn({ method: "POST" })
         phone: z.string().trim().max(40).optional().default(""),
         nationality: z.string().trim().max(120).optional().default(""),
         password: z.string().min(8).max(72),
+        // Where to return after confirming the email (same-site paths only).
+        redirect: z
+          .string()
+          .trim()
+          .max(300)
+          .regex(/^\/(?!\/)[^\s\\]*$/)
+          .optional(),
       })
       .strict()
       .parse(data),
@@ -48,7 +55,11 @@ export const signUpCustomer = createServerFn({ method: "POST" })
       email: data.email.toLowerCase(),
       password: data.password,
       options: {
-        emailRedirectTo: origin,
+        // Lands on sign-in with the original destination kept, so a customer who
+        // started a request returns to its payment page after confirming.
+        emailRedirectTo: data.redirect
+          ? `${origin}/auth?redirect=${encodeURIComponent(data.redirect)}`
+          : origin,
         data: {
           full_name: data.full_name,
           phone: data.phone,

@@ -101,6 +101,8 @@ export function composeCustomerReceipt(ctx: RequestNotificationContext): Compose
       `Documents uploaded: ${ctx.documentCount}`,
       "",
       "Our travel specialists will review your request and contact you shortly through your preferred contact method.",
+      "",
+      "To pay, upload your documents and track progress, sign in at Amazingfly.ng with this email address (or create an account with it).",
       SIGN_OFF,
     ),
   };

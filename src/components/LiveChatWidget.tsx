@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, MessageCircle, Send, X } from "lucide-react";
 
 import { useSessionQuery } from "@/components/AccountShell";
+import { contactDetails } from "@/data/contact";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -103,15 +104,32 @@ export function LiveChatWidget() {
               <div className="rounded-full bg-coral/10 p-4">
                 <MessageCircle className="h-7 w-7 text-coral" aria-hidden="true" />
               </div>
-              <h3 className="mt-4 text-lg font-extrabold text-navy">Sign in to start chatting</h3>
+              <h3 className="mt-4 text-lg font-extrabold text-navy">Chat with us on WhatsApp</h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Your conversation stays private and is saved in your Amazingfly account.
+                Message the Amazingfly Travels team directly — no account needed.
               </p>
               <Button asChild className="btn-gradient mt-5 w-full text-white">
-                <Link to="/auth" search={{ redirect: pathname }}>
-                  Sign in or create account
-                </Link>
+                <a
+                  href={`${contactDetails.whatsappHref}?text=${encodeURIComponent(
+                    "Hello Amazingfly Travels, I need help with ",
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open WhatsApp ({contactDetails.whatsappDisplay})
+                </a>
               </Button>
+              <p className="mt-4 text-xs leading-5 text-muted-foreground">
+                Prefer to chat here?{" "}
+                <Link
+                  to="/auth"
+                  search={{ redirect: pathname }}
+                  className="font-semibold text-navy underline-offset-4 hover:underline"
+                >
+                  Sign in or create an account
+                </Link>{" "}
+                and your conversation is saved to your account.
+              </p>
             </div>
           ) : session.isPending ? (
             <div className="flex flex-1 items-center justify-center">

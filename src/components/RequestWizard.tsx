@@ -116,6 +116,9 @@ export function RequestWizard({
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const navigate = useNavigate();
   const { data: session } = useSessionQuery();
+  // Guests can complete and submit the request; uploads need an account, so
+  // they add documents from their request page after signing in.
+  const isGuest = !session?.user;
   const topRef = useRef<HTMLDivElement>(null);
 
   // Carry the homepage hero selections in. Hidden request categories are not
@@ -341,7 +344,7 @@ export function RequestWizard({
         }
       }
     }
-    if (index === documentsStep) {
+    if (index === documentsStep && !isGuest) {
       const missingDocuments = documents.filter(
         (document) =>
           document.required &&
@@ -562,7 +565,9 @@ export function RequestWizard({
         if (session?.user) {
           void navigate({ to: "/payment/$requestId", params: { requestId: result.requestId } });
         } else {
-          void navigate({ to: "/auth", search: { redirect: target } });
+          // The request is saved. A new customer creates an account with the
+          // same email; it is linked to them and opens on the payment page.
+          void navigate({ to: "/auth", search: { redirect: target, mode: "signup" } });
         }
         return;
       }
@@ -739,7 +744,42 @@ export function RequestWizard({
               </>
             ) : null}
 
-            {step === documentsStep ? (
+            {step === documentsStep && isGuest ? (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  These are the documents we will need. You can upload them securely after you
+                  submit this request and sign in (or create a free account) with the email
+                  address you entered.
+                </p>
+                <ul className="grid gap-2 md:grid-cols-2">
+                  {documents.map((doc) => (
+                    <li
+                      key={doc.value}
+                      className="rounded-2xl border border-border/60 bg-white/70 px-4 py-3 text-sm text-navy"
+                    >
+                      <span className="font-semibold">{doc.label}</span>
+                      {doc.required ? " *" : " (optional)"}
+                      {doc.hint ? (
+                        <span className="mt-1 block text-xs text-muted-foreground">{doc.hint}</span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs text-muted-foreground">
+                  Already have an account?{" "}
+                  <Link
+                    to="/auth"
+                    search={{ redirect: "/request" }}
+                    className="font-semibold text-navy underline-offset-4 hover:underline"
+                  >
+                    Sign in
+                  </Link>{" "}
+                  to upload now. Your answers on this page will need to be entered again.
+                </p>
+              </>
+            ) : null}
+
+            {step === documentsStep && !isGuest ? (
               <>
                 <p className="text-sm text-muted-foreground">
                   Upload the documents marked with an asterisk (*). All other documents are optional.
@@ -783,7 +823,9 @@ export function RequestWizard({
                 <SummaryBlock
                   title="Uploaded documents"
                   rows={
-                    docs.filter((d) => d.status === "done").length
+                    isGuest
+                      ? [["Documents", "To upload after you sign in"]]
+                      : docs.filter((d) => d.status === "done").length
                       ? docs
                           .filter((d) => d.status === "done")
                           .map(

@@ -173,25 +173,42 @@ export const createDocumentUploadUrl = createServerFn({ method: "POST" })
     },
   );
 
+const GUEST_WINDOW_MS = 60 * 60 * 1000;
+const GUEST_REQUESTS_PER_WINDOW = 5;
+
 export const submitTravelRequest = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => submissionSchema.parse(data))
   .handler(async ({ data }): Promise<SubmitResult> => {
-    const { requireUser } = await import("./auth.server");
-    const { user } = await requireUser();
-    if (!user.email || data.email.trim().toLowerCase() !== user.email.toLowerCase()) {
-      return {
-        ok: false,
-        code: "AUTH_EMAIL_MISMATCH",
-        message: "Please use the email address connected to your signed-in account.",
-      };
-    }
+    // Guests may submit a request without an account. The request is stored
+    // unowned (user_id null) and is claimed automatically when someone signs in
+    // with the same email (see ownedRequestRow / checkout). Payment and document
+    // upload still require a signed-in account.
+    const { getAuthenticatedUser } = await import("./auth.server");
+    const session = await getAuthenticatedUser();
+    const user = session?.user ?? null;
+    const email = data.email.trim().toLowerCase();
 
-    const documentPrefix = `${user.id}/${data.request_reference}/`;
-    if (data.documents.some((document) => !document.file_url.startsWith(documentPrefix))) {
+    if (user) {
+      if (!user.email || email !== user.email.toLowerCase()) {
+        return {
+          ok: false,
+          code: "AUTH_EMAIL_MISMATCH",
+          message: "Please use the email address connected to your signed-in account.",
+        };
+      }
+      const documentPrefix = `${user.id}/${data.request_reference}/`;
+      if (data.documents.some((document) => !document.file_url.startsWith(documentPrefix))) {
+        return {
+          ok: false,
+          code: "INVALID_DOCUMENT_OWNER",
+          message: "One or more uploaded documents do not belong to this signed-in request.",
+        };
+      }
+    } else if (data.documents.length) {
       return {
         ok: false,
-        code: "INVALID_DOCUMENT_OWNER",
-        message: "One or more uploaded documents do not belong to this signed-in request.",
+        code: "GUEST_DOCUMENTS",
+        message: "Please sign in to upload documents. You can add them after submitting.",
       };
     }
 
@@ -201,6 +218,25 @@ export const submitTravelRequest = createServerFn({ method: "POST" })
       YELLOW_FEVER_CARD_PRICE_NGN,
     } = await import("./catalogue/service-pricing");
     const supabase = createExternalSupabaseAdmin();
+
+    if (!user) {
+      // Basic abuse limit for unauthenticated submissions.
+      const since = new Date(Date.now() - GUEST_WINDOW_MS).toISOString();
+      const { count } = await supabase
+        .from("service_requests")
+        .select("id", { count: "exact", head: true })
+        .ilike("email", email)
+        .is("user_id", null)
+        .gte("created_at", since);
+      if ((count ?? 0) >= GUEST_REQUESTS_PER_WINDOW) {
+        return {
+          ok: false,
+          code: "GUEST_RATE_LIMIT",
+          message:
+            "You have submitted several requests recently. Please sign in to continue, or contact Amazingfly Travels on WhatsApp.",
+        };
+      }
+    }
 
     const { data: service, error: serviceError } = await supabase
       .from("services")
@@ -361,7 +397,7 @@ export const submitTravelRequest = createServerFn({ method: "POST" })
       request_reference: data.request_reference,
       service_id: service.id,
       customer_id: customer?.id ?? null,
-      user_id: user.id,
+      user_id: user?.id ?? null,
       service_type: serviceType,
       origin_country: data.origin_country || null,
       destination_country: data.destination_country || null,
@@ -438,7 +474,7 @@ export const submitTravelRequest = createServerFn({ method: "POST" })
       const { createPendingTransaction } = await import("./payment/transactions.server");
       const { paymentTypeForService } = await import("./payment/types");
       const created = await createPendingTransaction({
-        user_id: user.id,
+        user_id: user?.id ?? null,
         request_id: request.id,
         amount: serviceAmount,
         currency: serviceCurrency,

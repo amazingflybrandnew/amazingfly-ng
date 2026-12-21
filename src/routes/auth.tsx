@@ -98,6 +98,9 @@ function AuthPage() {
             phone: values["phone"] ?? "",
             nationality: values["nationality"] ?? "",
             password: values["password"]!,
+            ...(search.redirect && /^\/(?!\/)/.test(search.redirect)
+              ? { redirect: search.redirect }
+              : {}),
           },
         });
       }
@@ -143,6 +146,13 @@ function AuthPage() {
                 ? "We will email you a secure link to choose a new password."
                 : "Sign in to track your travel requests and documents."}
           </p>
+          {mode !== "reset" && search.redirect?.startsWith("/payment/") ? (
+            <p className="mt-4 rounded-2xl bg-mint-tint px-4 py-3 text-sm text-navy">
+              Your request has been saved. Create an account or sign in{" "}
+              <strong>with the same email address you used on the request</strong> to pay and
+              upload your documents.
+            </p>
+          ) : null}
 
           <form
             className="mt-8 space-y-5"

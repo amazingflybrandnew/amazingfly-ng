@@ -4,7 +4,6 @@ import { Loader2 } from "lucide-react";
 import { PageHero } from "@/components/PageParts";
 import { RequestWizard } from "@/components/RequestWizard";
 import { useSessionQuery } from "@/components/AccountShell";
-import { Button } from "@/components/ui/button";
 
 type RequestSearch = {
   service?: string | undefined;
@@ -72,31 +71,25 @@ function RequestPage() {
       />
       <section className="container-page section-y">
         {isPending ? (
-          <div className="flex min-h-64 items-center justify-center" aria-label="Checking your account">
+          <div className="flex min-h-64 items-center justify-center" aria-label="Loading">
             <Loader2 className="h-6 w-6 animate-spin text-navy-soft" aria-hidden="true" />
           </div>
-        ) : !session?.user ? (
-          <div className="glass-card mx-auto max-w-lg rounded-3xl p-8 text-center md:p-10">
-            <h2 className="text-2xl font-extrabold text-navy">Sign in to start your request</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Create an Amazingfly account or sign in to submit your travel request, upload
-              documents securely and track every update.
-            </p>
-            <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              <Button asChild size="lg" className="btn-gradient text-white">
-                <Link to="/auth" search={{ redirect: redirectTarget, mode: "signup" }}>
-                  Create account
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="secondary">
-                <Link to="/auth" search={{ redirect: redirectTarget }}>
+        ) : (
+          <>
+            {!session?.user ? (
+              <p className="mx-auto mb-6 max-w-3xl text-center text-sm text-muted-foreground">
+                No account needed to start. Already have one?{" "}
+                <Link
+                  to="/auth"
+                  search={{ redirect: redirectTarget }}
+                  className="font-semibold text-navy underline-offset-4 hover:underline"
+                >
                   Sign in
                 </Link>
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <RequestWizard initialService={service} initialFrom={from} initialTo={to} />
+              </p>
+            ) : null}
+            <RequestWizard initialService={service} initialFrom={from} initialTo={to} />
+          </>
         )}
       </section>
     </>
