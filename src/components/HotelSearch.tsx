@@ -524,11 +524,6 @@ export function HotelSearch({ compact = false }: { compact?: boolean }) {
               placeholder="City, area or hotel ID"
               maxLength={80}
             />
-            {!compact ? (
-              <p className="text-[11px] text-muted-foreground">
-                Test hotel IDs such as 10004834 can be entered directly during provider certification.
-              </p>
-            ) : null}
           </div>
           <div className="space-y-2">
             <Label htmlFor="hotel-checkin">Check-in</Label>
@@ -603,7 +598,7 @@ export function HotelSearch({ compact = false }: { compact?: boolean }) {
 
         {compact ? (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-navy/10 pt-3 text-xs text-muted-foreground">
-            <span>1 room per booking · Hotel IDs such as 10004834 are supported for certification.</span>
+            <span>1 room per booking</span>
             <Link to="/hotels" className="inline-flex items-center font-semibold text-navy transition-colors hover:text-orange">
               Open full hotel search<ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
             </Link>
