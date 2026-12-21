@@ -14,6 +14,9 @@ export const getFlightPlaceSuggestions = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }): Promise<FlightPlaceSuggestionsResponse> => {
+    const { searchLimitError } = await import("@/lib/search-rate-limit.server");
+    const limited = searchLimitError("place-suggestions");
+    if (limited) return { ok: false, error: limited };
     try {
       const { searchFlightPlaces } = await import("./flights.server");
       return { ok: true, suggestions: await searchFlightPlaces(data.query) };

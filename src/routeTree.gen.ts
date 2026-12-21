@@ -63,7 +63,7 @@ import { Route as VisaSlugRouteImport } from './routes/visa.$slug'
 import { Route as AdminRequestsIndexRouteImport } from './routes/admin.requests.index'
 import { Route as AdminRequestsIdRouteImport } from './routes/admin.requests.$id'
 import { Route as HotelsRatehawkReturnRouteImport } from './routes/hotels_.ratehawk.return'
-import { Route as VisaHotelReservationTravellersRequestIdRouteImport } from './routes/visa-hotel-reservation.travellers.$requestId'
+import { Route as VisaHotelReservationTravellersRequestIdRouteImport } from './routes/visa-hotel-reservation_.travellers.$requestId'
 import { Route as ApiPublicHotelsRatehawkStart3dsRouteImport } from './routes/api/public/hotels/ratehawk/start-3ds'
 import { Route as ApiPublicHotelsRatehawkWebhookRouteImport } from './routes/api/public/hotels/ratehawk/webhook'
 import { Route as ApiPublicPaymentsPaystackWebhookRouteImport } from './routes/api/public/payments/paystack/webhook'
@@ -342,9 +342,9 @@ const HotelsRatehawkReturnRoute = HotelsRatehawkReturnRouteImport.update({
 } as any)
 const VisaHotelReservationTravellersRequestIdRoute =
   VisaHotelReservationTravellersRequestIdRouteImport.update({
-    id: '/travellers/$requestId',
-    path: '/travellers/$requestId',
-    getParentRoute: () => VisaHotelReservationRoute,
+    id: '/visa-hotel-reservation_/travellers/$requestId',
+    path: '/visa-hotel-reservation/travellers/$requestId',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHotelsRatehawkStart3dsRoute =
   ApiPublicHotelsRatehawkStart3dsRouteImport.update({
@@ -385,7 +385,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/travel-insurance': typeof TravelInsuranceRoute
-  '/visa-hotel-reservation': typeof VisaHotelReservationRouteWithChildren
+  '/visa-hotel-reservation': typeof VisaHotelReservationRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/content': typeof AdminContentRoute
@@ -445,7 +445,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/travel-insurance': typeof TravelInsuranceRoute
-  '/visa-hotel-reservation': typeof VisaHotelReservationRouteWithChildren
+  '/visa-hotel-reservation': typeof VisaHotelReservationRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/content': typeof AdminContentRoute
@@ -506,7 +506,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/travel-insurance': typeof TravelInsuranceRoute
-  '/visa-hotel-reservation': typeof VisaHotelReservationRouteWithChildren
+  '/visa-hotel-reservation': typeof VisaHotelReservationRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/content': typeof AdminContentRoute
@@ -540,7 +540,7 @@ export interface FileRoutesById {
   '/visa/': typeof VisaIndexRoute
   '/admin/requests/$id': typeof AdminRequestsIdRoute
   '/hotels_/ratehawk/return': typeof HotelsRatehawkReturnRoute
-  '/visa-hotel-reservation/travellers/$requestId': typeof VisaHotelReservationTravellersRequestIdRoute
+  '/visa-hotel-reservation_/travellers/$requestId': typeof VisaHotelReservationTravellersRequestIdRoute
   '/admin/requests/': typeof AdminRequestsIndexRoute
   '/api/public/hotels/ratehawk/start-3ds': typeof ApiPublicHotelsRatehawkStart3dsRoute
   '/api/public/hotels/ratehawk/webhook': typeof ApiPublicHotelsRatehawkWebhookRoute
@@ -722,7 +722,7 @@ export interface FileRouteTypes {
     | '/visa/'
     | '/admin/requests/$id'
     | '/hotels_/ratehawk/return'
-    | '/visa-hotel-reservation/travellers/$requestId'
+    | '/visa-hotel-reservation_/travellers/$requestId'
     | '/admin/requests/'
     | '/api/public/hotels/ratehawk/start-3ds'
     | '/api/public/hotels/ratehawk/webhook'
@@ -749,7 +749,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
   TravelInsuranceRoute: typeof TravelInsuranceRoute
-  VisaHotelReservationRoute: typeof VisaHotelReservationRouteWithChildren
+  VisaHotelReservationRoute: typeof VisaHotelReservationRoute
   AdminActivityRoute: typeof AdminActivityRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminContentRoute: typeof AdminContentRoute
@@ -783,6 +783,7 @@ export interface RootRouteChildren {
   VisaIndexRoute: typeof VisaIndexRoute
   AdminRequestsIdRoute: typeof AdminRequestsIdRoute
   HotelsRatehawkReturnRoute: typeof HotelsRatehawkReturnRoute
+  VisaHotelReservationTravellersRequestIdRoute: typeof VisaHotelReservationTravellersRequestIdRoute
   AdminRequestsIndexRoute: typeof AdminRequestsIndexRoute
   ApiPublicHotelsRatehawkStart3dsRoute: typeof ApiPublicHotelsRatehawkStart3dsRoute
   ApiPublicHotelsRatehawkWebhookRoute: typeof ApiPublicHotelsRatehawkWebhookRoute
@@ -1169,12 +1170,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HotelsRatehawkReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/visa-hotel-reservation/travellers/$requestId': {
-      id: '/visa-hotel-reservation/travellers/$requestId'
-      path: '/travellers/$requestId'
+    '/visa-hotel-reservation_/travellers/$requestId': {
+      id: '/visa-hotel-reservation_/travellers/$requestId'
+      path: '/visa-hotel-reservation/travellers/$requestId'
       fullPath: '/visa-hotel-reservation/travellers/$requestId'
       preLoaderRoute: typeof VisaHotelReservationTravellersRequestIdRouteImport
-      parentRoute: typeof VisaHotelReservationRoute
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/hotels/ratehawk/start-3ds': {
       id: '/api/public/hotels/ratehawk/start-3ds'
@@ -1200,18 +1201,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface VisaHotelReservationRouteChildren {
-  VisaHotelReservationTravellersRequestIdRoute: typeof VisaHotelReservationTravellersRequestIdRoute
-}
-
-const VisaHotelReservationRouteChildren: VisaHotelReservationRouteChildren = {
-  VisaHotelReservationTravellersRequestIdRoute:
-    VisaHotelReservationTravellersRequestIdRoute,
-}
-
-const VisaHotelReservationRouteWithChildren =
-  VisaHotelReservationRoute._addFileChildren(VisaHotelReservationRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
@@ -1232,7 +1221,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
   TravelInsuranceRoute: TravelInsuranceRoute,
-  VisaHotelReservationRoute: VisaHotelReservationRouteWithChildren,
+  VisaHotelReservationRoute: VisaHotelReservationRoute,
   AdminActivityRoute: AdminActivityRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminContentRoute: AdminContentRoute,
@@ -1266,6 +1255,8 @@ const rootRouteChildren: RootRouteChildren = {
   VisaIndexRoute: VisaIndexRoute,
   AdminRequestsIdRoute: AdminRequestsIdRoute,
   HotelsRatehawkReturnRoute: HotelsRatehawkReturnRoute,
+  VisaHotelReservationTravellersRequestIdRoute:
+    VisaHotelReservationTravellersRequestIdRoute,
   AdminRequestsIndexRoute: AdminRequestsIndexRoute,
   ApiPublicHotelsRatehawkStart3dsRoute: ApiPublicHotelsRatehawkStart3dsRoute,
   ApiPublicHotelsRatehawkWebhookRoute: ApiPublicHotelsRatehawkWebhookRoute,

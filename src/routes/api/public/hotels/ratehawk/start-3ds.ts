@@ -62,7 +62,7 @@ export const Route = createFileRoute("/api/public/hotels/ratehawk/start-3ds")({
         const actionUrl = data3ds?.["action_url"];
         const fields = asRecord(data3ds?.["data"]);
 
-        if (typeof actionUrl !== "string" || !fields) {
+        if (!data3ds || typeof actionUrl !== "string" || !fields) {
           return htmlPage(
             `<h2>No card verification pending</h2><p>This booking's status is <b>${esc(status)}</b>. It may already be verified, or the 3-D Secure challenge expired. Go back and run a fresh test, then click “Complete 3-D Secure” promptly.</p>`,
           );

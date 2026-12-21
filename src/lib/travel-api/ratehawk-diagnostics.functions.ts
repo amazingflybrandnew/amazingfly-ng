@@ -163,6 +163,16 @@ export type CreditCardTestResult = {
   finalStatus: string | null;
 };
 
+/** Admin-only: which RateHawk key the site is using, so test tools can hide on live. */
+export const getRateHawkEnvironment = createServerFn({ method: "GET" }).handler(
+  async (): Promise<{ environment: "sandbox" | "production" }> => {
+    const { requireAdmin } = await import("../admin.server");
+    await requireAdmin("manage_payments");
+    const { ratehawkEnvironment } = await import("../ratehawk.server");
+    return { environment: ratehawkEnvironment() };
+  },
+);
+
 /**
  * Admin-only: runs the REAL credit-card ("now") booking path end-to-end against
  * the ETG demo hotel (8473727) with a refundable rate — search → prebook →
@@ -184,6 +194,13 @@ export const runCreditCardTestBooking = createServerFn({ method: "POST" })
     const { requireAdmin } = await import("../admin.server");
     await requireAdmin("manage_payments");
     const { ratehawkExchange, ratehawkEnvironment } = await import("../ratehawk.server");
+    // On the live key this would make a real booking and charge the company
+    // card, so it only runs against the RateHawk sandbox.
+    if (ratehawkEnvironment() === "production") {
+      throw new Error(
+        "The credit-card test booking is switched off on the live RateHawk key, because it would charge the company card.",
+      );
+    }
     const { runBookingSequence } = await import("./hotel-booking.server");
 
     const steps: CreditCardTestStep[] = [];

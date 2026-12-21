@@ -57,11 +57,11 @@ export type StartBookingInput = {
   paymentType: HotelBookingPaymentType;
   comment?: string;
   /** Credit-card ("now") model only: ETG payment token refs + 3DS return path. */
-  payUuid?: string;
-  initUuid?: string;
-  returnPath?: string;
+  payUuid?: string | undefined;
+  initUuid?: string | undefined;
+  returnPath?: string | undefined;
   /** The B2B2C sell price (net + markup) reported to ETG. */
-  amountSellB2b2c?: string;
+  amountSellB2b2c?: string | undefined;
 };
 
 export type BookingFormPaymentOption = {
@@ -836,7 +836,7 @@ async function loadStoredHotelBooking(
       "The selected hotel payment method does not match this booking action.",
     );
   }
-  if (Boolean(row["hotel_payment_requires_card"])) {
+  if (row["hotel_payment_requires_card"]) {
     throw new HotelBookingError(
       "This rate requires a card guarantee. Secure card tokenization is not enabled yet.",
     );

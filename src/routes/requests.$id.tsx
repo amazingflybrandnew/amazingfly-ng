@@ -385,17 +385,6 @@ function PaymentPanel({
   documentCount: number;
 }) {
   const status = deriveWorkflowStatus({ ...request, document_count: documentCount });
-  if (status === "cancelled") return null;
-
-  if (status === "quotation_pending") {
-    return (
-      <div className="mt-6 rounded-2xl border border-coral/30 bg-peach-tint p-5">
-        <p className="text-sm font-bold text-navy">Personalised quotation</p>
-        <p className="mt-1 text-sm leading-relaxed text-navy-soft">{LONG_STAY_QUOTE_MESSAGE}</p>
-      </div>
-    );
-  }
-
   const paid = status === "payment_successful" || status === "processing" || status === "completed";
 
   // A pending transaction already exists for priced services — use it as the
@@ -409,9 +398,27 @@ function PaymentPanel({
   const payment = useQuery({
     queryKey: ["service-payment", request.id],
     queryFn: () => ensureFn({ data: { request_id: request.id } }),
-    enabled: !paid && !request.transaction_reference && Boolean(amount && amount > 0),
+    enabled:
+      status !== "cancelled" &&
+      status !== "quotation_pending" &&
+      !paid &&
+      !request.transaction_reference &&
+      Boolean(amount && amount > 0),
     staleTime: 60_000,
   });
+
+  // Early returns come after every hook, so the hook order never changes
+  // when the request's status changes between renders.
+  if (status === "cancelled") return null;
+
+  if (status === "quotation_pending") {
+    return (
+      <div className="mt-6 rounded-2xl border border-coral/30 bg-peach-tint p-5">
+        <p className="text-sm font-bold text-navy">Personalised quotation</p>
+        <p className="mt-1 text-sm leading-relaxed text-navy-soft">{LONG_STAY_QUOTE_MESSAGE}</p>
+      </div>
+    );
+  }
   const reference =
     request.transaction_reference ??
     (payment.data && payment.data.ok ? payment.data.reference : null);

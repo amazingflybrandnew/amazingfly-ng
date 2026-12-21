@@ -23,7 +23,7 @@ import { getBookingPassengers, saveBookingPassengers } from "@/lib/booking/passe
 import { getVisaHotelReservationRequest } from "@/lib/visa-hotel-reservation.functions";
 import { formatMoney } from "@/lib/payment-status";
 
-export const Route = createFileRoute("/visa-hotel-reservation/travellers/$requestId")({
+export const Route = createFileRoute("/visa-hotel-reservation_/travellers/$requestId")({
   head: () => ({
     meta: [
       { title: "Visa Reservation Traveller Details | Amazingfly.ng" },
@@ -169,7 +169,9 @@ function VisaReservationTravellersPage() {
             We could not find this visa hotel reservation on your account.
           </p>
           <Button asChild variant="ghost" className="mt-4 text-navy">
-            <Link to="/visa-hotel-reservation">Start again</Link>
+            <Link to="/visa-hotel-reservation" search={{ from: "", to: "" }}>
+              Start again
+            </Link>
           </Button>
         </div>
       ) : (
@@ -408,7 +410,9 @@ function VisaReservationTravellersPage() {
 
           <div className="flex flex-wrap justify-between gap-3">
             <Button asChild type="button" variant="ghost" className="text-navy-soft">
-              <Link to="/visa-hotel-reservation">Choose another hotel</Link>
+              <Link to="/visa-hotel-reservation" search={{ from: "", to: "" }}>
+                Choose another hotel
+              </Link>
             </Button>
             <Button
               type="submit"

@@ -474,7 +474,7 @@ export const submitTravelRequest = createServerFn({ method: "POST" })
       };
     }
 
-    let payable = Boolean(!isFlightOrHotel && serviceAmount && serviceAmount > 0);
+    const payable = Boolean(!isFlightOrHotel && serviceAmount && serviceAmount > 0);
     if (payable && serviceAmount) {
       const { createPendingTransaction } = await import("./payment/transactions.server");
       const { paymentTypeForService } = await import("./payment/types");

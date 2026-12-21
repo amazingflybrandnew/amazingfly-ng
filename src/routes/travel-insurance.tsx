@@ -60,7 +60,7 @@ function Field({
 }: {
   label: string;
   children: React.ReactNode;
-  hint?: string;
+  hint?: string | undefined;
 }) {
   return (
     <div className="space-y-1.5">
@@ -406,9 +406,10 @@ function TravelInsurance() {
   useEffect(() => {
     if (session?.user?.email) {
       setTravellers((prev) => {
-        if (!prev[0] || prev[0].email) return prev;
+        const first = prev[0];
+        if (!first || first.email) return prev;
         const next = [...prev];
-        next[0] = { ...next[0], email: session.user!.email };
+        next[0] = { ...first, email: session.user!.email };
         return next;
       });
     }

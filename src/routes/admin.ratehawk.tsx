@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Copy, Loader2, XCircle } from "lucide-react";
 
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import {
   cancelBookingByOrderId,
   checkBookingStatusByOrderId,
+  getRateHawkEnvironment,
   runCreditCardTestBooking,
   runRateHawkDiagnostics,
   type RateHawkDiagnostics,
@@ -55,6 +56,14 @@ function buildLogText(result: RateHawkDiagnostics): string {
 function AdminRateHawkPage() {
   const run = useServerFn(runRateHawkDiagnostics);
   const runCardTest = useServerFn(runCreditCardTestBooking);
+  const readEnvironment = useServerFn(getRateHawkEnvironment);
+  const environment = useQuery({
+    queryKey: ["admin-ratehawk-environment"],
+    queryFn: () => readEnvironment(),
+    staleTime: 60_000,
+  });
+  // Hide the card test unless we know the site is on the sandbox key.
+  const cardTestAllowed = environment.data?.environment === "sandbox";
   const [hotelId, setHotelId] = useState("10004834");
   const [includeBookingForm, setIncludeBookingForm] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -192,109 +201,124 @@ function AdminRateHawkPage() {
       </div>
 
       <div className="glass-card mt-6 space-y-4 rounded-3xl p-6">
-        <div>
-          <p className="font-bold text-navy">Credit-card test booking (demo hotel 8473727)</p>
-          <p className="text-xs text-muted-foreground">
-            Runs the real credit-card flow end-to-end: search → refundable rate → prebook → Payota
-            card token → finish (&quot;now&quot;) → status. This books the demo hotel and charges
-            the corporate card a few USD (refundable) — cancel it afterwards. Requires the
-            RATEHAWK_CARD_* secrets and a whitelisted return_path.
-          </p>
-        </div>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <label className="text-sm text-navy">
-            Guest first name (real)
-            <Input
-              id="card-test-first-name"
-              value={guestFirstName}
-              onChange={(event) => setGuestFirstName(event.target.value)}
-              placeholder="e.g. Afolabi"
-            />
-          </label>
-          <label className="text-sm text-navy">
-            Guest last name (real)
-            <Input
-              id="card-test-last-name"
-              value={guestLastName}
-              onChange={(event) => setGuestLastName(event.target.value)}
-              placeholder="e.g. Adeyemi"
-            />
-          </label>
-        </div>
-        <Button
-          className="btn-gradient border-0 text-white"
-          disabled={cardTest.isPending}
-          onClick={() => cardTest.mutate()}
-        >
-          {cardTest.isPending ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          Run credit-card test booking
-        </Button>
+        {cardTestAllowed ? (
+          <>
+            <div>
+              <p className="font-bold text-navy">Credit-card test booking (demo hotel 8473727)</p>
+              <p className="text-xs text-muted-foreground">
+                Runs the real credit-card flow end-to-end: search → refundable rate → prebook →
+                Payota card token → finish (&quot;now&quot;) → status. This books the demo hotel and
+                charges the corporate card a few USD (refundable) — cancel it afterwards. Requires
+                the RATEHAWK_CARD_* secrets and a whitelisted return_path.
+              </p>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className="text-sm text-navy">
+                Guest first name (real)
+                <Input
+                  id="card-test-first-name"
+                  value={guestFirstName}
+                  onChange={(event) => setGuestFirstName(event.target.value)}
+                  placeholder="e.g. Afolabi"
+                />
+              </label>
+              <label className="text-sm text-navy">
+                Guest last name (real)
+                <Input
+                  id="card-test-last-name"
+                  value={guestLastName}
+                  onChange={(event) => setGuestLastName(event.target.value)}
+                  placeholder="e.g. Adeyemi"
+                />
+              </label>
+            </div>
+            <Button
+              className="btn-gradient border-0 text-white"
+              disabled={cardTest.isPending}
+              onClick={() => cardTest.mutate()}
+            >
+              {cardTest.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : null}
+              Run credit-card test booking
+            </Button>
 
-        {cardTest.error ? (
-          <p className="rounded-xl bg-peach-tint px-3 py-2 text-sm text-navy">
-            {cardTest.error instanceof Error ? cardTest.error.message : "Test failed."}
-          </p>
-        ) : null}
-
-        {card ? (
-          <div className="space-y-3">
-            <p className="text-sm text-navy">
-              Environment: <strong>{card.environment}</strong> · Proxy:{" "}
-              <strong>{card.viaProxy ? "yes" : "NO"}</strong> · IP RateHawk saw:{" "}
-              <strong>{card.egressIpSeenByRateHawk ?? "—"}</strong>
-            </p>
-            {card.partnerOrderId ? (
-              <p className="text-sm text-navy">
-                Order: <strong>{card.orderId ?? "—"}</strong> · partner_order_id:{" "}
-                <code className="text-xs">{card.partnerOrderId}</code> · final status:{" "}
-                <strong>{card.finalStatus ?? "—"}</strong>
+            {cardTest.error ? (
+              <p className="rounded-xl bg-peach-tint px-3 py-2 text-sm text-navy">
+                {cardTest.error instanceof Error ? cardTest.error.message : "Test failed."}
               </p>
             ) : null}
-            {card.partnerOrderId && card.steps.some((step) => step.detail.includes("(3ds)")) ? (
-              <div className="rounded-xl bg-peach-tint px-3 py-3">
-                <p className="text-sm font-semibold text-navy">Bank verification needed now</p>
-                <p className="mt-1 text-xs text-navy">
-                  RateHawk is waiting for the corporate card&apos;s 3-D Secure check. Do it straight
-                  away: the challenge expires after a few minutes. Enter the OTP once, then use
-                  &quot;Check status&quot; below.
+
+            {card ? (
+              <div className="space-y-3">
+                <p className="text-sm text-navy">
+                  Environment: <strong>{card.environment}</strong> · Proxy:{" "}
+                  <strong>{card.viaProxy ? "yes" : "NO"}</strong> · IP RateHawk saw:{" "}
+                  <strong>{card.egressIpSeenByRateHawk ?? "—"}</strong>
                 </p>
-                <Button
-                  className="mt-2 btn-gradient border-0 text-white"
-                  onClick={() =>
-                    window.open(
-                      `/api/public/hotels/ratehawk/start-3ds?order=${encodeURIComponent(card.partnerOrderId ?? "")}`,
-                      "_blank",
-                    )
-                  }
-                >
-                  Complete 3-D Secure now
-                </Button>
+                {card.partnerOrderId ? (
+                  <p className="text-sm text-navy">
+                    Order: <strong>{card.orderId ?? "—"}</strong> · partner_order_id:{" "}
+                    <code className="text-xs">{card.partnerOrderId}</code> · final status:{" "}
+                    <strong>{card.finalStatus ?? "—"}</strong>
+                  </p>
+                ) : null}
+                {card.partnerOrderId && card.steps.some((step) => step.detail.includes("(3ds)")) ? (
+                  <div className="rounded-xl bg-peach-tint px-3 py-3">
+                    <p className="text-sm font-semibold text-navy">Bank verification needed now</p>
+                    <p className="mt-1 text-xs text-navy">
+                      RateHawk is waiting for the corporate card&apos;s 3-D Secure check. Do it
+                      straight away: the challenge expires after a few minutes. Enter the OTP once,
+                      then use &quot;Check status&quot; below.
+                    </p>
+                    <Button
+                      className="mt-2 btn-gradient border-0 text-white"
+                      onClick={() =>
+                        window.open(
+                          `/api/public/hotels/ratehawk/start-3ds?order=${encodeURIComponent(card.partnerOrderId ?? "")}`,
+                          "_blank",
+                        )
+                      }
+                    >
+                      Complete 3-D Secure now
+                    </Button>
+                  </div>
+                ) : null}
+                <ul className="space-y-2">
+                  {card.steps.map((step) => (
+                    <li key={step.step} className="rounded-2xl bg-white/70 px-4 py-3 text-sm">
+                      <div className="flex items-start gap-3">
+                        {step.ok ? (
+                          <CheckCircle2
+                            className="mt-0.5 h-4 w-4 shrink-0 text-mint"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <XCircle
+                            className="mt-0.5 h-4 w-4 shrink-0 text-orange"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-bold text-navy">{step.step}</p>
+                          <p className="break-words text-muted-foreground">{step.detail}</p>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ) : null}
-            <ul className="space-y-2">
-              {card.steps.map((step) => (
-                <li key={step.step} className="rounded-2xl bg-white/70 px-4 py-3 text-sm">
-                  <div className="flex items-start gap-3">
-                    {step.ok ? (
-                      <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0 text-mint"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
-                    )}
-                    <div className="min-w-0">
-                      <p className="font-bold text-navy">{step.step}</p>
-                      <p className="break-words text-muted-foreground">{step.detail}</p>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+          </>
+        ) : (
+          <div>
+            <p className="font-bold text-navy">Booking tools</p>
+            <p className="text-xs text-muted-foreground">
+              The credit-card test booking is hidden because the site is on the live RateHawk key
+              (it would charge the company card). Status checks and cancellations below still work.
+            </p>
           </div>
-        ) : null}
+        )}
 
         <div className="mt-2 space-y-2 border-t border-navy/10 pt-4">
           <p className="text-sm font-semibold text-navy">Re-check a booking status</p>

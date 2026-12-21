@@ -11,6 +11,9 @@ export const getFlightOfferInfo = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }): Promise<FlightOfferInfoResponse> => {
+    const { searchLimitError } = await import("@/lib/search-rate-limit.server");
+    const limited = searchLimitError("flight-offer");
+    if (limited) return { ok: false, error: limited };
     const { getOfferInfo } = await import("./flights.server");
     try {
       const info = await getOfferInfo(data.offer_id);

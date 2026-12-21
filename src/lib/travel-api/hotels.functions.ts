@@ -149,6 +149,9 @@ export type HotelRoomsPayload = { ok: true; rooms: RoomResult[] } | { ok: false;
 export const searchHotelStays = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => stayInput.parse(data))
   .handler(async ({ data }): Promise<HotelSearchResponse> => {
+    const { searchLimitError } = await import("@/lib/search-rate-limit.server");
+    const limited = searchLimitError("hotel-search");
+    if (limited) return { ok: false, error: limited };
     const { searchHotels } = await import("./hotels.server");
     try {
       const providerResults = await withTimeout(
@@ -170,6 +173,9 @@ export const searchHotelStays = createServerFn({ method: "POST" })
 export const getVisaHotelStayRooms = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => detailsInput.parse(data))
   .handler(async ({ data }): Promise<HotelRoomsPayload> => {
+    const { searchLimitError } = await import("@/lib/search-rate-limit.server");
+    const limited = searchLimitError("hotel-details");
+    if (limited) return { ok: false, error: limited };
     const { getHotelRooms } = await import("./hotels.server");
     try {
       const providerRooms = await withTimeout(
@@ -192,6 +198,9 @@ export const getVisaHotelStayRooms = createServerFn({ method: "POST" })
 export const getHotelStayDetails = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => detailsInput.parse(data))
   .handler(async ({ data }): Promise<HotelDetailsPayload> => {
+    const { searchLimitError } = await import("@/lib/search-rate-limit.server");
+    const limited = searchLimitError("hotel-details");
+    if (limited) return { ok: false, error: limited };
     const { getHotelDetails, getHotelRooms } = await import("./hotels.server");
     try {
       // Room availability is the critical response for this action. Do not let
@@ -242,6 +251,9 @@ export type HotelPrebookPayload =
 export const prebookHotelStayRate = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => prebookInput.parse(data))
   .handler(async ({ data }): Promise<HotelPrebookPayload> => {
+    const { searchLimitError } = await import("@/lib/search-rate-limit.server");
+    const limited = searchLimitError("hotel-prebook");
+    if (limited) return { ok: false, error: limited };
     const { prebookHotelRate } = await import("./hotels.server");
     try {
       const outcome = await withTimeout(

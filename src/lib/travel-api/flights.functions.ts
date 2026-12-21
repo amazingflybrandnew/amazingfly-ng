@@ -31,6 +31,9 @@ const searchInput = z
 export const searchFlightOffers = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => searchInput.parse(data))
   .handler(async ({ data }): Promise<FlightSearchResponse> => {
+    const { searchLimitError } = await import("@/lib/search-rate-limit.server");
+    const limited = searchLimitError("flight-search");
+    if (limited) return { ok: false, error: limited };
     const { searchFlights } = await import("./flights.server");
     try {
       const { returnDate, additionalSlices, maxConnections, ...rest } = data;
