@@ -37,10 +37,7 @@ export function hotelReturnPath(partnerOrderId?: string): string {
   const path = `${base}/hotels/ratehawk/return`;
   return partnerOrderId ? `${path}?order=${encodeURIComponent(partnerOrderId)}` : path;
 }
-export type CertificationScenario =
-  | "unknown_success"
-  | "unknown_soldout"
-  | "unknown_book_limit";
+export type CertificationScenario = "unknown_success" | "unknown_soldout" | "unknown_book_limit";
 
 export const CERTIFICATION_SCENARIOS: readonly CertificationScenario[] = [
   "unknown_success",
@@ -116,9 +113,7 @@ function resolveBookingRequestIp(explicit?: string): string {
 function bookingTimeoutMs(partnerOrderId?: string): number {
   const configured = Number(process.env["RATEHAWK_BOOKING_TIMEOUT_MS"] ?? "");
   const normalTimeout =
-    Number.isFinite(configured) && configured >= 10_000
-      ? configured
-      : DEFAULT_BOOKING_TIMEOUT_MS;
+    Number.isFinite(configured) && configured >= 10_000 ? configured : DEFAULT_BOOKING_TIMEOUT_MS;
 
   if (isRateHawkSandbox() && partnerOrderId?.endsWith("_unknown_book_limit")) {
     return Math.max(normalTimeout, SANDBOX_BOOK_LIMIT_TIMEOUT_MS);
@@ -143,7 +138,7 @@ async function bookingRequest<T>(path: string, body: unknown) {
 }
 
 function errorCode(error: unknown): string {
-  return error instanceof HotelBookingError ? error.providerCode ?? "" : "";
+  return error instanceof HotelBookingError ? (error.providerCode ?? "") : "";
 }
 
 function isTransientBookingError(error: unknown): boolean {
@@ -169,7 +164,9 @@ function partnerOrderId(scenario?: CertificationScenario | null): string {
   const base = crypto.randomUUID();
   if (!scenario) return base;
   if (!isRateHawkSandbox()) {
-    throw new HotelBookingError("Certification scenarios can only be used in the RateHawk sandbox.");
+    throw new HotelBookingError(
+      "Certification scenarios can only be used in the RateHawk sandbox.",
+    );
   }
   return `${base}_${scenario}`;
 }
@@ -183,10 +180,7 @@ async function upsertBooking(row: Record<string, unknown>): Promise<void> {
   const db = await admin();
   const { error } = await db
     .from("hotel_bookings")
-    .upsert(
-      { ...row, updated_at: new Date().toISOString() },
-      { onConflict: "partner_order_id" },
-    );
+    .upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: "partner_order_id" });
   if (error) console.error("[hotel-booking] persist failed", error.message);
 }
 
@@ -244,7 +238,11 @@ export async function applyBookingStatus(input: {
     await markRequestBooked(input.partnerOrderId, input.orderId ?? null);
   } else if (input.status === "failed") {
     await markRequestBookingStatus(input.partnerOrderId, "failed");
-    await handlePaidBookingFailure(input.partnerOrderId, incomingProviderStatus, input.errorMessage);
+    await handlePaidBookingFailure(
+      input.partnerOrderId,
+      incomingProviderStatus,
+      input.errorMessage,
+    );
   } else {
     await markRequestBookingStatus(input.partnerOrderId, "processing");
   }
@@ -328,16 +326,18 @@ async function markRequestBooked(partnerOrderId: string, orderId: string | null)
   }
   if (!updated?.length) return;
 
-  const { notifyHotelBookingConfirmed, notifyAdminHotelBookingIssue } = await import(
-    "../notifications.server"
-  );
+  const { notifyHotelBookingConfirmed, notifyAdminHotelBookingIssue } =
+    await import("../notifications.server");
   const paymentStatus = String((updated[0] as { payment_status?: string }).payment_status ?? "");
   if (paymentStatus.startsWith("refund")) {
     // Supplier confirmed after we refunded: a human must cancel or re-charge.
     await notifyAdminHotelBookingIssue({
       requestId: row.request_id,
       headline: "URGENT: hotel booking CONFIRMED after the payment was refunded",
-      details: [`RateHawk order: ${supplierOrderId}`, "Cancel the booking or contact the customer."],
+      details: [
+        `RateHawk order: ${supplierOrderId}`,
+        "Cancel the booking or contact the customer.",
+      ],
     });
     return;
   }
@@ -554,7 +554,9 @@ async function checkOnce(partnerOrderId: string): Promise<CheckBookingResult> {
       providerStatus: errorCode(error) || "error",
       percent: null,
       message:
-        error instanceof Error ? error.message : "The hotel provider could not confirm this booking.",
+        error instanceof Error
+          ? error.message
+          : "The hotel provider could not confirm this booking.",
     };
   }
 }
@@ -631,7 +633,8 @@ export async function checkBookingProcess(
       status: "failed",
       providerStatus: "booking_timeout",
       percent: last.percent,
-      message: "The hotel provider did not return a final booking status before the booking timeout.",
+      message:
+        "The hotel provider did not return a final booking status before the booking timeout.",
     };
   }
   await applyBookingStatus({
@@ -676,23 +679,37 @@ async function finishCreatedBooking(
 ): Promise<{ partnerOrderId: string; orderId: string; result: CheckBookingResult }> {
   const payment = created.paymentTypes.find((option) => option.type === input.paymentType);
   if (!payment) {
-    const message = "The selected hotel payment method is no longer available. Please choose the rate again.";
-    await applyBookingStatus({ partnerOrderId: created.partnerOrderId, status: "failed", errorMessage: message });
+    const message =
+      "The selected hotel payment method is no longer available. Please choose the rate again.";
+    await applyBookingStatus({
+      partnerOrderId: created.partnerOrderId,
+      status: "failed",
+      errorMessage: message,
+    });
     throw new HotelBookingError(message);
   }
   const isNow = input.paymentType === "now";
   // Card tokenization is only supported for the "now" (credit-card) model. Any
   // other payment type that unexpectedly needs a card is still refused.
   if (!isNow && (payment.requiresCard || payment.requiresCvc)) {
-    const message = "This hotel payment method now requires a card guarantee. Secure card tokenization is not enabled yet.";
-    await applyBookingStatus({ partnerOrderId: created.partnerOrderId, status: "failed", errorMessage: message });
+    const message =
+      "This hotel payment method now requires a card guarantee. Secure card tokenization is not enabled yet.";
+    await applyBookingStatus({
+      partnerOrderId: created.partnerOrderId,
+      status: "failed",
+      errorMessage: message,
+    });
     throw new HotelBookingError(message);
   }
 
   const amount = Number(payment.amount);
   if (!Number.isFinite(amount) || amount < 0 || payment.currencyCode.length !== 3) {
     const message = "The hotel provider returned an invalid booking payment amount.";
-    await applyBookingStatus({ partnerOrderId: created.partnerOrderId, status: "failed", errorMessage: message });
+    await applyBookingStatus({
+      partnerOrderId: created.partnerOrderId,
+      status: "failed",
+      errorMessage: message,
+    });
     throw new HotelBookingError(message);
   }
 
@@ -705,7 +722,11 @@ async function finishCreatedBooking(
     const [lead] = input.guests;
     if (!lead) {
       const message = "At least one guest is required to book.";
-      await applyBookingStatus({ partnerOrderId: created.partnerOrderId, status: "failed", errorMessage: message });
+      await applyBookingStatus({
+        partnerOrderId: created.partnerOrderId,
+        status: "failed",
+        errorMessage: message,
+      });
       throw new HotelBookingError(message);
     }
     payUuid = crypto.randomUUID();
@@ -722,7 +743,10 @@ async function finishCreatedBooking(
         card: readCorporateCard(),
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Could not register the payment card with the hotel provider.";
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Could not register the payment card with the hotel provider.";
       await applyBookingStatus({
         partnerOrderId: created.partnerOrderId,
         status: "failed",
@@ -744,11 +768,17 @@ async function finishCreatedBooking(
       paymentType: input.paymentType,
       comment: input.comment ?? "",
       ...(isNow
-        ? { payUuid, initUuid, returnPath: hotelReturnPath(created.partnerOrderId), amountSellB2b2c }
+        ? {
+            payUuid,
+            initUuid,
+            returnPath: hotelReturnPath(created.partnerOrderId),
+            amountSellB2b2c,
+          }
         : {}),
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "The hotel provider could not start this booking.";
+    const message =
+      error instanceof Error ? error.message : "The hotel provider could not start this booking.";
     await applyBookingStatus({
       partnerOrderId: created.partnerOrderId,
       status: "failed",
@@ -784,25 +814,38 @@ async function loadStoredHotelBooking(
     .select("*")
     .eq("id", requestId)
     .maybeSingle();
-  if (requestError || !request) throw new HotelBookingError("We could not find this hotel booking request.");
+  if (requestError || !request)
+    throw new HotelBookingError("We could not find this hotel booking request.");
 
   const row = request as Record<string, unknown>;
   const category = String(row["service_category"] ?? "").toLowerCase();
-  if (category !== "hotels" && !String(row["service_type"] ?? "").toLowerCase().includes("hotel")) {
+  if (
+    category !== "hotels" &&
+    !String(row["service_type"] ?? "")
+      .toLowerCase()
+      .includes("hotel")
+  ) {
     throw new HotelBookingError("This request is not a hotel booking.");
   }
 
   const bookHash = String(row["hotel_book_hash"] ?? "").trim();
-  if (!bookHash) throw new HotelBookingError("This hotel rate no longer has a confirmed booking hash.");
+  if (!bookHash)
+    throw new HotelBookingError("This hotel rate no longer has a confirmed booking hash.");
   if (String(row["hotel_payment_type"] ?? "") !== expectedPaymentType) {
-    throw new HotelBookingError("The selected hotel payment method does not match this booking action.");
+    throw new HotelBookingError(
+      "The selected hotel payment method does not match this booking action.",
+    );
   }
   if (Boolean(row["hotel_payment_requires_card"])) {
-    throw new HotelBookingError("This rate requires a card guarantee. Secure card tokenization is not enabled yet.");
+    throw new HotelBookingError(
+      "This rate requires a card guarantee. Secure card tokenization is not enabled yet.",
+    );
   }
   const roomCount = Number(row["hotel_rooms"] ?? 1);
   if (roomCount !== 1) {
-    throw new HotelBookingError("Online RateHawk confirmation currently supports one room per booking. Please use one room or contact support for a multi-room stay.");
+    throw new HotelBookingError(
+      "Online RateHawk confirmation currently supports one room per booking. Please use one room or contact support for a multi-room stay.",
+    );
   }
 
   const guestCount = Math.max(1, Number(row["hotel_guests"] ?? row["traveller_count"] ?? 1));
@@ -820,7 +863,9 @@ async function loadStoredHotelBooking(
     }))
     .filter((guest) => guest.firstName && guest.lastName);
   if (guests.length !== guestCount) {
-    throw new HotelBookingError(`Please provide traveller details for all ${guestCount} hotel guest(s) before booking.`);
+    throw new HotelBookingError(
+      `Please provide traveller details for all ${guestCount} hotel guest(s) before booking.`,
+    );
   }
 
   const email = String(row["email"] ?? "").trim();
@@ -830,7 +875,9 @@ async function loadStoredHotelBooking(
   }
 
   const providerAmount = Number(row["hotel_provider_payment_amount"]);
-  const providerCurrency = String(row["hotel_provider_payment_currency"] ?? "").trim().toUpperCase();
+  const providerCurrency = String(row["hotel_provider_payment_currency"] ?? "")
+    .trim()
+    .toUpperCase();
   const searchBookHash = String(row["hotel_search_book_hash"] ?? "").trim();
   return {
     bookHash,
@@ -884,7 +931,8 @@ export async function refundIfPaidBookingDidNotStart(requestId: string, reason: 
     .select("provider_status")
     .eq("partner_order_id", latest?.partner_order_id ?? "")
     .maybeSingle();
-  if ((data as { provider_status?: string | null } | null)?.provider_status === "booking_timeout") return;
+  if ((data as { provider_status?: string | null } | null)?.provider_status === "booking_timeout")
+    return;
   const { refundFailedPaidHotelBooking } = await import("../payment/hotel-refund.server");
   await refundFailedPaidHotelBooking(requestId, reason);
 }
@@ -905,8 +953,7 @@ async function freshPrebookHash(searchBookHash: string | null): Promise<string |
 }
 
 export type HotelReservationCheck =
-  | { ok: true; partnerOrderId: string }
-  | { ok: false; message: string };
+  { ok: true; partnerOrderId: string } | { ok: false; message: string };
 
 /**
  * Runs BEFORE the customer is charged: creates the RateHawk booking process
@@ -921,12 +968,19 @@ export async function reserveHotelBeforePayment(
   try {
     stored = await loadStoredHotelBooking(requestId, "deposit");
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : "This hotel booking is not ready for payment." };
+    return {
+      ok: false,
+      message:
+        error instanceof Error ? error.message : "This hotel booking is not ready for payment.",
+    };
   }
 
   const existing = await latestHotelBooking(requestId);
   if (existing && ["started", "processing", "ok"].includes(existing.status)) {
-    return { ok: false, message: "This hotel booking is already being processed. No new payment is needed." };
+    return {
+      ok: false,
+      message: "This hotel booking is already being processed. No new payment is needed.",
+    };
   }
   const reusable =
     existing?.status === "created" &&
@@ -955,7 +1009,11 @@ export async function reserveHotelBeforePayment(
       certificationScenario: stored.certificationScenario,
     });
   } catch (error) {
-    console.error("[hotel-booking] pre-payment reservation failed", errorCode(error), error instanceof Error ? error.message : error);
+    console.error(
+      "[hotel-booking] pre-payment reservation failed",
+      errorCode(error),
+      error instanceof Error ? error.message : error,
+    );
     return { ok: false, message: unavailable };
   }
 
@@ -967,7 +1025,13 @@ export async function reserveHotelBeforePayment(
     deposit !== undefined &&
     (deposit.currencyCode.toUpperCase() !== stored.providerCurrency ||
       depositAmount > stored.providerAmount + 0.01);
-  if (!deposit || deposit.requiresCard || deposit.requiresCvc || !Number.isFinite(depositAmount) || priceRose) {
+  if (
+    !deposit ||
+    deposit.requiresCard ||
+    deposit.requiresCvc ||
+    !Number.isFinite(depositAmount) ||
+    priceRose
+  ) {
     await applyBookingStatus({
       partnerOrderId: created.partnerOrderId,
       status: "failed",
@@ -992,7 +1056,11 @@ export async function bookStoredHotelRequest(
       ? existing
       : null;
   if (existing && ["started", "processing", "ok"].includes(existing.status)) {
-    return { partnerOrderId: existing.partner_order_id, orderId: existing.order_id ?? null, status: existing.status };
+    return {
+      partnerOrderId: existing.partner_order_id,
+      orderId: existing.order_id ?? null,
+      status: existing.status,
+    };
   }
   // A failed, interrupted or incomplete attempt is not terminal: a reserved
   // process is finished below, anything else gets a fresh booking process.
@@ -1009,7 +1077,11 @@ export async function bookStoredHotelRequest(
       .eq("status", "created")
       .select("partner_order_id");
     if (!claimed?.length) {
-      return { partnerOrderId: reserved.partner_order_id, orderId: reserved.order_id ?? null, status: "started" };
+      return {
+        partnerOrderId: reserved.partner_order_id,
+        orderId: reserved.order_id ?? null,
+        status: "started",
+      };
     }
   }
 
@@ -1062,8 +1134,10 @@ export async function cancelStoredHotelRequest(
     .maybeSingle();
 
   const row = booking as { partner_order_id?: string; status?: string } | null;
-  if (!row?.partner_order_id) throw new HotelBookingError("We could not find a RateHawk booking to cancel.");
-  if (row.status !== "ok") throw new HotelBookingError("Only a successfully confirmed hotel booking can be cancelled.");
+  if (!row?.partner_order_id)
+    throw new HotelBookingError("We could not find a RateHawk booking to cancel.");
+  if (row.status !== "ok")
+    throw new HotelBookingError("Only a successfully confirmed hotel booking can be cancelled.");
 
   try {
     await bookingRequest("/hotel/order/cancel/", { partner_order_id: row.partner_order_id });
@@ -1092,7 +1166,9 @@ export async function cancelStoredHotelRequest(
  * that has no service request). Refundable rates are refunded to the card by
  * ETG. An "already cancelled" reply counts as success.
  */
-export async function cancelProviderOrder(partnerOrderId: string): Promise<{ alreadyCancelled: boolean }> {
+export async function cancelProviderOrder(
+  partnerOrderId: string,
+): Promise<{ alreadyCancelled: boolean }> {
   let alreadyCancelled = false;
   try {
     await bookingRequest("/hotel/order/cancel/", { partner_order_id: partnerOrderId });

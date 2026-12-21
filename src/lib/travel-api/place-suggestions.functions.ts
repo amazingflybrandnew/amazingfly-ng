@@ -4,12 +4,14 @@ import { z } from "zod";
 import type { FlightPlaceSuggestion } from "./flights.server";
 
 export type FlightPlaceSuggestionsResponse =
-  | { ok: true; suggestions: FlightPlaceSuggestion[] }
-  | { ok: false; error: string };
+  { ok: true; suggestions: FlightPlaceSuggestion[] } | { ok: false; error: string };
 
 export const getFlightPlaceSuggestions = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) =>
-    z.object({ query: z.string().trim().min(2).max(80) }).strict().parse(data),
+    z
+      .object({ query: z.string().trim().min(2).max(80) })
+      .strict()
+      .parse(data),
   )
   .handler(async ({ data }): Promise<FlightPlaceSuggestionsResponse> => {
     try {

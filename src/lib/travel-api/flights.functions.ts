@@ -34,14 +34,12 @@ export const searchFlightOffers = createServerFn({ method: "POST" })
     const { searchFlights } = await import("./flights.server");
     try {
       const { returnDate, additionalSlices, maxConnections, ...rest } = data;
-      const results = await searchFlights(
-        {
-          ...rest,
-          ...(returnDate ? { returnDate } : {}),
-          ...(additionalSlices?.length ? { additionalSlices } : {}),
-          ...(maxConnections !== undefined ? { maxConnections } : {}),
-        },
-      );
+      const results = await searchFlights({
+        ...rest,
+        ...(returnDate ? { returnDate } : {}),
+        ...(additionalSlices?.length ? { additionalSlices } : {}),
+        ...(maxConnections !== undefined ? { maxConnections } : {}),
+      });
       return { ok: true, results };
     } catch (error) {
       console.error("[Flights] search failed", error);

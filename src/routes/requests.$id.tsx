@@ -107,156 +107,162 @@ function RequestDetailPage() {
             (data.request.service_type ?? "").toLowerCase().includes("hotel");
           const canManageHotel = isHotelRequest && data.request.booking_status === "confirmed";
           return (
-        <div className="space-y-6">
-          <section className="glass-card rounded-3xl p-6 md:p-8">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                  {data.request.request_reference}
-                </p>
-                <h2 className="mt-2 text-2xl font-extrabold text-navy">
-                  {data.request.service_type ?? "Travel request"}
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Submitted {formatDate(data.request.created_at)}
-                </p>
-              </div>
-              <span
-                className={`rounded-full border px-4 py-1.5 text-xs font-bold ${workflowTone(
-                  workflow,
-                )}`}
-              >
-                {WORKFLOW_LABELS[workflow]}
-              </span>
-            </div>
-
-            <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <Detail label="Service" value={data.request.service_type ?? ""} />
-              <Detail
-                label="Destination"
-                value={data.request.destination_country ?? data.request.origin_country ?? ""}
-              />
-              <Detail label="Reference" value={data.request.request_reference} />
-              <Detail label="Current status" value={WORKFLOW_LABELS[workflow]} />
-              <Detail label="Payment status" value={paymentLabel} />
-              <Detail
-                label="Amount paid"
-                value={
-                  paidState && data.request.paid_amount
-                    ? formatMoney(data.request.paid_amount, data.request.paid_currency ?? "NGN")
-                    : "Not paid yet"
-                }
-              />
-              <Detail
-                label="Transaction reference"
-                value={data.request.transaction_reference ?? "—"}
-              />
-              <Detail
-                label="Processing time"
-                value={catalogueItem?.processingTime ?? "Confirmed by our specialists"}
-              />
-              <Detail label="Travel date" value={formatDate(data.request.travel_date)} />
-              <Detail label="Return date" value={formatDate(data.request.return_date)} />
-              <Detail label="Full name" value={data.request.full_name ?? ""} />
-              <Detail label="Preferred contact" value={data.request.preferred_contact ?? ""} />
-            </dl>
-
-            <PaymentPanel request={data.request} documentCount={data.documents.length} />
-
-            {canManageHotel ? (
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky/50 bg-sky-tint p-5">
-                <div>
-                  <p className="text-sm font-extrabold text-navy">Hotel booking confirmed</p>
-                  <p className="mt-1 text-sm text-navy-soft">
-                    Open your booking management page to view the supplier reference or cancel this hotel reservation.
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Supplier cancellation terms and any applicable penalties still apply.
-                  </p>
-                </div>
-                <Button asChild size="lg" className="rounded-2xl bg-navy text-white hover:bg-navy/90">
-                  <Link
-                    to="/booking-confirmation/$requestId"
-                    params={{ requestId: data.request.id }}
+            <div className="space-y-6">
+              <section className="glass-card rounded-3xl p-6 md:p-8">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                      {data.request.request_reference}
+                    </p>
+                    <h2 className="mt-2 text-2xl font-extrabold text-navy">
+                      {data.request.service_type ?? "Travel request"}
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Submitted {formatDate(data.request.created_at)}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full border px-4 py-1.5 text-xs font-bold ${workflowTone(
+                      workflow,
+                    )}`}
                   >
-                    Manage / cancel hotel booking
-                  </Link>
-                </Button>
-              </div>
-            ) : null}
+                    {WORKFLOW_LABELS[workflow]}
+                  </span>
+                </div>
 
-            {data.request.request_details ? (
-              <div className="mt-4 rounded-2xl border border-white/70 bg-white/70 p-5">
-                <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  Notes
-                </p>
-                <p className="mt-2 whitespace-pre-wrap text-sm text-navy">
-                  {data.request.request_details}
-                </p>
-              </div>
-            ) : null}
-          </section>
+                <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <Detail label="Service" value={data.request.service_type ?? ""} />
+                  <Detail
+                    label="Destination"
+                    value={data.request.destination_country ?? data.request.origin_country ?? ""}
+                  />
+                  <Detail label="Reference" value={data.request.request_reference} />
+                  <Detail label="Current status" value={WORKFLOW_LABELS[workflow]} />
+                  <Detail label="Payment status" value={paymentLabel} />
+                  <Detail
+                    label="Amount paid"
+                    value={
+                      paidState && data.request.paid_amount
+                        ? formatMoney(data.request.paid_amount, data.request.paid_currency ?? "NGN")
+                        : "Not paid yet"
+                    }
+                  />
+                  <Detail
+                    label="Transaction reference"
+                    value={data.request.transaction_reference ?? "—"}
+                  />
+                  <Detail
+                    label="Processing time"
+                    value={catalogueItem?.processingTime ?? "Confirmed by our specialists"}
+                  />
+                  <Detail label="Travel date" value={formatDate(data.request.travel_date)} />
+                  <Detail label="Return date" value={formatDate(data.request.return_date)} />
+                  <Detail label="Full name" value={data.request.full_name ?? ""} />
+                  <Detail label="Preferred contact" value={data.request.preferred_contact ?? ""} />
+                </dl>
 
-          <section className="glass-card rounded-3xl p-6 md:p-8">
-            <h2 className="mb-6 text-xl font-extrabold text-navy">Progress</h2>
-            <WorkflowTimeline status={workflow} />
+                <PaymentPanel request={data.request} documentCount={data.documents.length} />
 
+                {canManageHotel ? (
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky/50 bg-sky-tint p-5">
+                    <div>
+                      <p className="text-sm font-extrabold text-navy">Hotel booking confirmed</p>
+                      <p className="mt-1 text-sm text-navy-soft">
+                        Open your booking management page to view the supplier reference or cancel
+                        this hotel reservation.
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Supplier cancellation terms and any applicable penalties still apply.
+                      </p>
+                    </div>
+                    <Button
+                      asChild
+                      size="lg"
+                      className="rounded-2xl bg-navy text-white hover:bg-navy/90"
+                    >
+                      <Link
+                        to="/booking-confirmation/$requestId"
+                        params={{ requestId: data.request.id }}
+                      >
+                        Manage / cancel hotel booking
+                      </Link>
+                    </Button>
+                  </div>
+                ) : null}
 
-            {data.updates.length ? (
-              <ul className="mt-8 space-y-3 border-t border-border pt-6">
-                {data.updates.map((update) => (
-                  <li key={update.id} className="rounded-2xl border border-white/70 bg-white/70 p-4">
-                    <p className="text-sm font-bold text-navy">
-                      {update.status
-                        ? (STATUS_LABELS[update.status] ?? update.status)
-                        : "Update"}
+                {data.request.request_details ? (
+                  <div className="mt-4 rounded-2xl border border-white/70 bg-white/70 p-5">
+                    <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                      Notes
                     </p>
-                    {update.message ? (
-                      <p className="mt-1 text-sm text-muted-foreground">{update.message}</p>
-                    ) : null}
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      {formatDate(update.created_at)}
+                    <p className="mt-2 whitespace-pre-wrap text-sm text-navy">
+                      {data.request.request_details}
                     </p>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
+                  </div>
+                ) : null}
+              </section>
 
-          <section className="glass-card rounded-3xl p-6 md:p-8">
-            <h2 className="mb-2 text-xl font-extrabold text-navy">Documents required</h2>
-            <p className="mb-5 text-sm text-muted-foreground">
-              Documents our specialists have asked you to provide for this request.
-            </p>
-            <DocumentRequestList items={data.documentRequests} />
-          </section>
+              <section className="glass-card rounded-3xl p-6 md:p-8">
+                <h2 className="mb-6 text-xl font-extrabold text-navy">Progress</h2>
+                <WorkflowTimeline status={workflow} />
 
-          <section className="glass-card rounded-3xl p-6 md:p-8">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-extrabold text-navy">Documents</h2>
-              {data.documents.length ? (
-                <span
-                  className={`rounded-full border px-3 py-1 text-xs font-bold ${
-                    summariseDocuments(data.documents).attention > 0
-                      ? "border-coral/50 bg-peach-tint text-navy"
-                      : summariseDocuments(data.documents).ready
-                        ? "border-mint/50 bg-mint-tint text-navy"
-                        : "border-sky/50 bg-sky-tint text-navy"
-                  }`}
-                >
-                  {summariseDocuments(data.documents).label}
-                </span>
-              ) : null}
+                {data.updates.length ? (
+                  <ul className="mt-8 space-y-3 border-t border-border pt-6">
+                    {data.updates.map((update) => (
+                      <li
+                        key={update.id}
+                        className="rounded-2xl border border-white/70 bg-white/70 p-4"
+                      >
+                        <p className="text-sm font-bold text-navy">
+                          {update.status
+                            ? (STATUS_LABELS[update.status] ?? update.status)
+                            : "Update"}
+                        </p>
+                        {update.message ? (
+                          <p className="mt-1 text-sm text-muted-foreground">{update.message}</p>
+                        ) : null}
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          {formatDate(update.created_at)}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </section>
+
+              <section className="glass-card rounded-3xl p-6 md:p-8">
+                <h2 className="mb-2 text-xl font-extrabold text-navy">Documents required</h2>
+                <p className="mb-5 text-sm text-muted-foreground">
+                  Documents our specialists have asked you to provide for this request.
+                </p>
+                <DocumentRequestList items={data.documentRequests} />
+              </section>
+
+              <section className="glass-card rounded-3xl p-6 md:p-8">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-xl font-extrabold text-navy">Documents</h2>
+                  {data.documents.length ? (
+                    <span
+                      className={`rounded-full border px-3 py-1 text-xs font-bold ${
+                        summariseDocuments(data.documents).attention > 0
+                          ? "border-coral/50 bg-peach-tint text-navy"
+                          : summariseDocuments(data.documents).ready
+                            ? "border-mint/50 bg-mint-tint text-navy"
+                            : "border-sky/50 bg-sky-tint text-navy"
+                      }`}
+                    >
+                      {summariseDocuments(data.documents).label}
+                    </span>
+                  ) : null}
+                </div>
+                <DocumentList documents={data.documents} requestId={data.request.id} />
+              </section>
+
+              <RequestConversation requestId={data.request.id} />
             </div>
-            <DocumentList documents={data.documents} requestId={data.request.id} />
-          </section>
-
-          <RequestConversation requestId={data.request.id} />
-        </div>
           );
         })()
       )}
-
     </AccountShell>
   );
 }
@@ -397,8 +403,7 @@ function PaymentPanel({
   const pendingTransaction = !paid && request.transaction_status === "pending";
   const amount =
     request.amount ?? request.agreed_fee ?? (pendingTransaction ? request.paid_amount : null);
-  const currency =
-    (pendingTransaction ? request.paid_currency : null) ?? request.currency ?? "NGN";
+  const currency = (pendingTransaction ? request.paid_currency : null) ?? request.currency ?? "NGN";
 
   const ensureFn = useServerFn(ensureServicePayment);
   const payment = useQuery({
@@ -410,7 +415,6 @@ function PaymentPanel({
   const reference =
     request.transaction_reference ??
     (payment.data && payment.data.ok ? payment.data.reference : null);
-
 
   if (paid) {
     const paidLabel = request.paid_amount

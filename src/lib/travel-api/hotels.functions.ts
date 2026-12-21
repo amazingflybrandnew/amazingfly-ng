@@ -81,9 +81,7 @@ async function localizeHotel(hotel: HotelResult): Promise<HotelResult> {
   const cheapest = rooms.length
     ? rooms.reduce((lowest, room) => (room.price < lowest.price ? room : lowest), rooms[0]!)
     : null;
-  const price = cheapest
-    ? cheapest.price
-    : await convertHotelAmount(hotel.price, hotel.currency);
+  const price = cheapest ? cheapest.price : await convertHotelAmount(hotel.price, hotel.currency);
   return {
     ...hotel,
     providerPrice: hotel.providerPrice ?? hotel.price,
@@ -146,9 +144,7 @@ export type HotelDetailsPayload =
     }
   | { ok: false; error: string };
 
-export type HotelRoomsPayload =
-  | { ok: true; rooms: RoomResult[] }
-  | { ok: false; error: string };
+export type HotelRoomsPayload = { ok: true; rooms: RoomResult[] } | { ok: false; error: string };
 
 export const searchHotelStays = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => stayInput.parse(data))
@@ -187,7 +183,8 @@ export const getVisaHotelStayRooms = createServerFn({ method: "POST" })
       console.error("[Visa hotel] room lookup failed", error);
       return {
         ok: false,
-        error: error instanceof Error ? error.message : "Unable to load live bookable rooms right now.",
+        error:
+          error instanceof Error ? error.message : "Unable to load live bookable rooms right now.",
       };
     }
   });
@@ -213,9 +210,7 @@ export const getHotelStayDetails = createServerFn({ method: "POST" })
 
       const rooms = await Promise.all(providerRooms.map(localizeRoom));
       const providerHotel = await hotelPromise;
-      const hotel = providerHotel
-        ? { ...providerHotel, currency: CUSTOMER_HOTEL_CURRENCY }
-        : null;
+      const hotel = providerHotel ? { ...providerHotel, currency: CUSTOMER_HOTEL_CURRENCY } : null;
       return { ok: true, hotel, rooms };
     } catch (error) {
       console.error("[Hotels] details failed", error);

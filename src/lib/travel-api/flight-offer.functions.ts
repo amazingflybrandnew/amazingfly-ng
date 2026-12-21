@@ -5,7 +5,10 @@ import type { FlightOfferInfoResponse } from "./flight-offer.types";
 /** Duffel fare conditions, baggage and hold capability for a selected offer. */
 export const getFlightOfferInfo = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) =>
-    z.object({ offer_id: z.string().trim().min(1).max(120) }).strict().parse(data),
+    z
+      .object({ offer_id: z.string().trim().min(1).max(120) })
+      .strict()
+      .parse(data),
   )
   .handler(async ({ data }): Promise<FlightOfferInfoResponse> => {
     const { getOfferInfo } = await import("./flights.server");

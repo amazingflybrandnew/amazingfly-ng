@@ -85,50 +85,66 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       (import.meta.env.VITE_GSC_VERIFICATION as string | undefined) ||
       "OSg-lijtUCeYVfMUdSXdWb0GRZeuMa-sklyvvkNdPnY";
     return {
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Amazingfly.ng | Amazingfly Travels" },
-      {
-        name: "description",
-        content:
-          "Amazingfly Travels helps Nigerian travellers with visa assistance, travel documentation, travel insurance and other essential travel services through Amazingfly.ng.",
-      },
-      { name: "author", content: "Amazingfly Travels" },
-      { property: "og:site_name", content: "Amazingfly.ng" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:title", content: "Amazingfly.ng | Amazingfly Travels" },
-      { name: "twitter:title", content: "Amazingfly.ng | Amazingfly Travels" },
-      { property: "og:description", content: "Amazingfly Travels helps Nigerian travellers with visa assistance, travel documentation, travel insurance and other essential travel services through Amazingfly.ng." },
-      { name: "twitter:description", content: "Amazingfly Travels helps Nigerian travellers with visa assistance, travel documentation, travel insurance and other essential travel services through Amazingfly.ng." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/7d1e60e5-4708-4187-ae59-1e1e7e092c92" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/7d1e60e5-4708-4187-ae59-1e1e7e092c92" },
-      ...(gscToken ? [{ name: "google-site-verification", content: gscToken }] : []),
-    ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", sizes: "any" },
-      { rel: "icon", href: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
-      { rel: "manifest", href: "/site.webmanifest" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
-      },
-    ],
-    ...(gaId
-      ? {
-          scripts: [
-            { src: `https://www.googletagmanager.com/gtag/js?id=${gaId}`, async: true },
-            {
-              children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`,
-            },
-          ],
-        }
-      : {}),
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: "Amazingfly.ng | Amazingfly Travels" },
+        {
+          name: "description",
+          content:
+            "Amazingfly Travels helps Nigerian travellers with visa assistance, travel documentation, travel insurance and other essential travel services through Amazingfly.ng.",
+        },
+        { name: "author", content: "Amazingfly Travels" },
+        { property: "og:site_name", content: "Amazingfly.ng" },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:title", content: "Amazingfly.ng | Amazingfly Travels" },
+        { name: "twitter:title", content: "Amazingfly.ng | Amazingfly Travels" },
+        {
+          property: "og:description",
+          content:
+            "Amazingfly Travels helps Nigerian travellers with visa assistance, travel documentation, travel insurance and other essential travel services through Amazingfly.ng.",
+        },
+        {
+          name: "twitter:description",
+          content:
+            "Amazingfly Travels helps Nigerian travellers with visa assistance, travel documentation, travel insurance and other essential travel services through Amazingfly.ng.",
+        },
+        {
+          property: "og:image",
+          content:
+            "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/7d1e60e5-4708-4187-ae59-1e1e7e092c92",
+        },
+        {
+          name: "twitter:image",
+          content:
+            "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/7d1e60e5-4708-4187-ae59-1e1e7e092c92",
+        },
+        ...(gscToken ? [{ name: "google-site-verification", content: gscToken }] : []),
+      ],
+      links: [
+        { rel: "stylesheet", href: appCss },
+        { rel: "icon", href: "/favicon.ico", sizes: "any" },
+        { rel: "icon", href: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+        { rel: "manifest", href: "/site.webmanifest" },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+        },
+      ],
+      ...(gaId
+        ? {
+            scripts: [
+              { src: `https://www.googletagmanager.com/gtag/js?id=${gaId}`, async: true },
+              {
+                children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`,
+              },
+            ],
+          }
+        : {}),
     };
   },
   shellComponent: RootShell,

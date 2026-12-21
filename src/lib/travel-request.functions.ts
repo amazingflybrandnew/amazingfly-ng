@@ -5,7 +5,11 @@ const documentSchema = z.object({
   document_type: z.string().trim().min(1).max(60),
   file_url: z.string().trim().min(1).max(500),
   file_name: z.string().trim().min(1).max(260),
-  file_size: z.number().int().nonnegative().max(20 * 1024 * 1024),
+  file_size: z
+    .number()
+    .int()
+    .nonnegative()
+    .max(20 * 1024 * 1024),
 });
 
 const dateish = z
@@ -73,7 +77,11 @@ const uploadInput = z.object({
   request_reference: z.string().regex(/^AF-\d{8}-[A-Z0-9]{6}$/),
   document_type: z.string().trim().min(1).max(60),
   file_name: z.string().trim().min(1).max(260),
-  file_size: z.number().int().positive().max(10 * 1024 * 1024),
+  file_size: z
+    .number()
+    .int()
+    .positive()
+    .max(10 * 1024 * 1024),
 });
 
 const BUCKET = "request-documents";
@@ -106,7 +114,9 @@ type OfficialPackage = {
 };
 
 async function loadOfficialPackage(
-  supabase: Awaited<ReturnType<typeof import("./external-supabase.server")["createExternalSupabaseAdmin"]>>,
+  supabase: Awaited<
+    ReturnType<(typeof import("./external-supabase.server"))["createExternalSupabaseAdmin"]>
+  >,
   catalogueId: string,
 ): Promise<OfficialPackage | null> {
   const { data, error } = await supabase
@@ -149,9 +159,7 @@ export const createDocumentUploadUrl = createServerFn({ method: "POST" })
   .handler(
     async ({
       data,
-    }): Promise<
-      { ok: true; path: string; uploadUrl: string } | { ok: false; message: string }
-    > => {
+    }): Promise<{ ok: true; path: string; uploadUrl: string } | { ok: false; message: string }> => {
       const { requireUser } = await import("./auth.server");
       const { user } = await requireUser();
       const { createExternalSupabaseAdmin } = await import("./external-supabase.server");
@@ -213,10 +221,8 @@ export const submitTravelRequest = createServerFn({ method: "POST" })
     }
 
     const { createExternalSupabaseAdmin } = await import("./external-supabase.server");
-    const {
-      calculateProofOfFundsFee,
-      YELLOW_FEVER_CARD_PRICE_NGN,
-    } = await import("./catalogue/service-pricing");
+    const { calculateProofOfFundsFee, YELLOW_FEVER_CARD_PRICE_NGN } =
+      await import("./catalogue/service-pricing");
     const supabase = createExternalSupabaseAdmin();
 
     if (!user) {
@@ -318,9 +324,8 @@ export const submitTravelRequest = createServerFn({ method: "POST" })
       // Visa pricing is server-derived from the destination (visa fee +
       // VFS/e-Visa fee + service charge) × applicants, plus the optional
       // Visa Proof add-on. Never trust a browser-supplied amount.
-      const { findVisaDestinationByName, visaBookingTotal, visaProofAllowed } = await import(
-        "./visa/destinations"
-      );
+      const { findVisaDestinationByName, visaBookingTotal, visaProofAllowed } =
+        await import("./visa/destinations");
       const destination = findVisaDestinationByName(data.destination_country);
       if (!destination) {
         return {
@@ -543,7 +548,9 @@ export const trackTravelRequest = createServerFn({ method: "POST" })
     const supabase = createExternalSupabaseAdmin();
     const { data: row, error } = await supabase
       .from("service_requests")
-      .select("request_reference, request_status, service_type, destination_country, destination, created_at, email")
+      .select(
+        "request_reference, request_status, service_type, destination_country, destination, created_at, email",
+      )
       .eq("request_reference", data.reference.trim().toUpperCase())
       .maybeSingle();
 

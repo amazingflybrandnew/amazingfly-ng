@@ -38,7 +38,9 @@ function buildLogText(result: RateHawkDiagnostics): string {
     lines.push("========================================");
     lines.push(`${step.step}`);
     lines.push(`Endpoint: ${step.endpoint}`);
-    lines.push(`Result: ${step.ok ? "OK" : "FAILED"} · HTTP ${step.httpStatus} · ${(step.ms / 1000).toFixed(1)}s · ${step.detail}`);
+    lines.push(
+      `Result: ${step.ok ? "OK" : "FAILED"} · HTTP ${step.httpStatus} · ${(step.ms / 1000).toFixed(1)}s · ${step.detail}`,
+    );
     lines.push("");
     lines.push("--- REQUEST ---");
     lines.push(step.request);
@@ -122,13 +124,13 @@ function AdminRateHawkPage() {
             checked={includeBookingForm}
             onChange={(event) => setIncludeBookingForm(event.target.checked)}
           />
-          Also test step 3 (start booking) — opens a booking process at RateHawk; avoid right
-          before a real test booking on the same hotel.
+          Also test step 3 (start booking) — opens a booking process at RateHawk; avoid right before
+          a real test booking on the same hotel.
         </label>
         <p className="text-xs text-muted-foreground">
-          10004834 is RateHawk&apos;s standard sandbox test hotel; 8819557 tests a 10% prebook
-          price increase. Tick step 3 to reach the booking/form step where <code>rate_not_found</code>{" "}
-          can appear.
+          10004834 is RateHawk&apos;s standard sandbox test hotel; 8819557 tests a 10% prebook price
+          increase. Tick step 3 to reach the booking/form step where <code>rate_not_found</code> can
+          appear.
         </p>
 
         {diagnostics.error ? (
@@ -154,7 +156,10 @@ function AdminRateHawkPage() {
                 <li key={step.step} className="rounded-2xl bg-white/70 px-4 py-3 text-sm">
                   <div className="flex items-start gap-3">
                     {step.ok ? (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-mint" aria-hidden="true" />
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-mint"
+                        aria-hidden="true"
+                      />
                     ) : (
                       <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
                     )}
@@ -191,8 +196,8 @@ function AdminRateHawkPage() {
           <p className="font-bold text-navy">Credit-card test booking (demo hotel 8473727)</p>
           <p className="text-xs text-muted-foreground">
             Runs the real credit-card flow end-to-end: search → refundable rate → prebook → Payota
-            card token → finish (&quot;now&quot;) → status. This books the demo hotel and charges the
-            corporate card a few USD (refundable) — cancel it afterwards. Requires the
+            card token → finish (&quot;now&quot;) → status. This books the demo hotel and charges
+            the corporate card a few USD (refundable) — cancel it afterwards. Requires the
             RATEHAWK_CARD_* secrets and a whitelisted return_path.
           </p>
         </div>
@@ -251,9 +256,9 @@ function AdminRateHawkPage() {
               <div className="rounded-xl bg-peach-tint px-3 py-3">
                 <p className="text-sm font-semibold text-navy">Bank verification needed now</p>
                 <p className="mt-1 text-xs text-navy">
-                  RateHawk is waiting for the corporate card&apos;s 3-D Secure check. Do it straight away:
-                  the challenge expires after a few minutes. Enter the OTP once, then use &quot;Check
-                  status&quot; below.
+                  RateHawk is waiting for the corporate card&apos;s 3-D Secure check. Do it straight
+                  away: the challenge expires after a few minutes. Enter the OTP once, then use
+                  &quot;Check status&quot; below.
                 </p>
                 <Button
                   className="mt-2 btn-gradient border-0 text-white"
@@ -273,7 +278,10 @@ function AdminRateHawkPage() {
                 <li key={step.step} className="rounded-2xl bg-white/70 px-4 py-3 text-sm">
                   <div className="flex items-start gap-3">
                     {step.ok ? (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-mint" aria-hidden="true" />
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-mint"
+                        aria-hidden="true"
+                      />
                     ) : (
                       <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
                     )}
@@ -291,8 +299,8 @@ function AdminRateHawkPage() {
         <div className="mt-2 space-y-2 border-t border-navy/10 pt-4">
           <p className="text-sm font-semibold text-navy">Re-check a booking status</p>
           <p className="text-xs text-muted-foreground">
-            After a <code>booking_timeout</code>, paste the partner_order_id (or use the last test&apos;s)
-            to ask RateHawk for the final status.
+            After a <code>booking_timeout</code>, paste the partner_order_id (or use the last
+            test&apos;s) to ask RateHawk for the final status.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Input
@@ -381,7 +389,9 @@ function AdminRateHawkPage() {
           ) : null}
           {statusCheck.error ? (
             <p className="rounded-xl bg-peach-tint px-3 py-2 text-sm text-navy">
-              {statusCheck.error instanceof Error ? statusCheck.error.message : "Status check failed."}
+              {statusCheck.error instanceof Error
+                ? statusCheck.error.message
+                : "Status check failed."}
             </p>
           ) : null}
         </div>

@@ -64,7 +64,9 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs font-bold uppercase tracking-[0.12em] text-navy-soft">{label}</Label>
+      <Label className="text-xs font-bold uppercase tracking-[0.12em] text-navy-soft">
+        {label}
+      </Label>
       {children}
       {hint ? <p className="text-[11px] text-muted-foreground">{hint}</p> : null}
     </div>
@@ -83,7 +85,12 @@ function LookupSelect({
   placeholder: string;
 }) {
   return (
-    <select className={selectClass} value={value} onChange={(e) => onChange(e.target.value)} required>
+    <select
+      className={selectClass}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      required
+    >
       <option value="">{placeholder}</option>
       {items.map((item) => (
         <option key={item.id} value={String(item.id)}>
@@ -166,54 +173,133 @@ function TravellerFields({
     <>
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Title">
-          <LookupSelect value={value.titleId} onChange={(v) => onChange({ titleId: v })} items={opt?.titles ?? []} placeholder="Select title" />
+          <LookupSelect
+            value={value.titleId}
+            onChange={(v) => onChange({ titleId: v })}
+            items={opt?.titles ?? []}
+            placeholder="Select title"
+          />
         </Field>
         <Field label="Gender">
-          <LookupSelect value={value.genderId} onChange={(v) => onChange({ genderId: v })} items={opt?.genders ?? []} placeholder="Select gender" />
+          <LookupSelect
+            value={value.genderId}
+            onChange={(v) => onChange({ genderId: v })}
+            items={opt?.genders ?? []}
+            placeholder="Select gender"
+          />
         </Field>
         <Field label="First name">
-          <Input value={value.firstName} onChange={(e) => onChange({ firstName: e.target.value })} maxLength={80} required />
+          <Input
+            value={value.firstName}
+            onChange={(e) => onChange({ firstName: e.target.value })}
+            maxLength={80}
+            required
+          />
         </Field>
         <Field label="Surname">
-          <Input value={value.surname} onChange={(e) => onChange({ surname: e.target.value })} maxLength={80} required />
+          <Input
+            value={value.surname}
+            onChange={(e) => onChange({ surname: e.target.value })}
+            maxLength={80}
+            required
+          />
         </Field>
         <Field label="Middle name (optional)">
-          <Input value={value.middleName} onChange={(e) => onChange({ middleName: e.target.value })} maxLength={80} />
+          <Input
+            value={value.middleName}
+            onChange={(e) => onChange({ middleName: e.target.value })}
+            maxLength={80}
+          />
         </Field>
         <Field label="Date of birth">
-          <Input type="date" value={value.dateOfBirth} onChange={(e) => onChange({ dateOfBirth: e.target.value })} required />
+          <Input
+            type="date"
+            value={value.dateOfBirth}
+            onChange={(e) => onChange({ dateOfBirth: e.target.value })}
+            required
+          />
         </Field>
         <Field label="Email">
-          <Input type="email" value={value.email} onChange={(e) => onChange({ email: e.target.value })} maxLength={200} required />
+          <Input
+            type="email"
+            value={value.email}
+            onChange={(e) => onChange({ email: e.target.value })}
+            maxLength={200}
+            required
+          />
         </Field>
         <Field label="Phone number">
-          <Input value={value.telephone} onChange={(e) => onChange({ telephone: e.target.value })} maxLength={40} required />
+          <Input
+            value={value.telephone}
+            onChange={(e) => onChange({ telephone: e.target.value })}
+            maxLength={40}
+            required
+          />
         </Field>
         <Field label="Marital status">
-          <LookupSelect value={value.maritalStatusId} onChange={(v) => onChange({ maritalStatusId: v })} items={opt?.maritalStatuses ?? []} placeholder="Select status" />
+          <LookupSelect
+            value={value.maritalStatusId}
+            onChange={(v) => onChange({ maritalStatusId: v })}
+            items={opt?.maritalStatuses ?? []}
+            placeholder="Select status"
+          />
         </Field>
         <Field label="Passport number">
-          <Input value={value.passportNo} onChange={(e) => onChange({ passportNo: e.target.value })} maxLength={40} required />
+          <Input
+            value={value.passportNo}
+            onChange={(e) => onChange({ passportNo: e.target.value })}
+            maxLength={40}
+            required
+          />
         </Field>
         <Field label="Nationality">
-          <Input value={value.nationality} onChange={(e) => onChange({ nationality: e.target.value })} maxLength={80} required />
+          <Input
+            value={value.nationality}
+            onChange={(e) => onChange({ nationality: e.target.value })}
+            maxLength={80}
+            required
+          />
         </Field>
         <Field label="Occupation">
-          <Input value={value.occupation} onChange={(e) => onChange({ occupation: e.target.value })} maxLength={80} required />
+          <Input
+            value={value.occupation}
+            onChange={(e) => onChange({ occupation: e.target.value })}
+            maxLength={80}
+            required
+          />
         </Field>
         <Field label="NIN" hint="Required by the insurer">
-          <Input value={value.nin} onChange={(e) => onChange({ nin: e.target.value })} maxLength={20} required />
+          <Input
+            value={value.nin}
+            onChange={(e) => onChange({ nin: e.target.value })}
+            maxLength={20}
+            required
+          />
         </Field>
         <Field label="State">
-          <LookupSelect value={value.stateId} onChange={(v) => onChange({ stateId: v })} items={opt?.states ?? []} placeholder="Select state" />
+          <LookupSelect
+            value={value.stateId}
+            onChange={(v) => onChange({ stateId: v })}
+            items={opt?.states ?? []}
+            placeholder="Select state"
+          />
         </Field>
         <Field label="Postal / ZIP code (optional)">
-          <Input value={value.zipCode} onChange={(e) => onChange({ zipCode: e.target.value })} maxLength={20} />
+          <Input
+            value={value.zipCode}
+            onChange={(e) => onChange({ zipCode: e.target.value })}
+            maxLength={20}
+          />
         </Field>
       </div>
       <div className="mt-4">
         <Field label="Residential address">
-          <Input value={value.address} onChange={(e) => onChange({ address: e.target.value })} maxLength={300} required />
+          <Input
+            value={value.address}
+            onChange={(e) => onChange({ address: e.target.value })}
+            maxLength={300}
+            required
+          />
         </Field>
       </div>
       <div className="mt-4">
@@ -229,25 +315,51 @@ function TravellerFields({
         {value.preExistingMedicalCondition ? (
           <div className="mt-3">
             <Field label="Medical condition details">
-              <Input value={value.medicalCondition} onChange={(e) => onChange({ medicalCondition: e.target.value })} maxLength={500} />
+              <Input
+                value={value.medicalCondition}
+                onChange={(e) => onChange({ medicalCondition: e.target.value })}
+                maxLength={500}
+              />
             </Field>
           </div>
         ) : null}
       </div>
       <div className="mt-5 rounded-xl border border-border/70 bg-muted/30 p-4">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-navy-soft">Next of kin</p>
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-navy-soft">
+          Next of kin
+        </p>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Full name">
-            <Input value={value.nokFullName} onChange={(e) => onChange({ nokFullName: e.target.value })} maxLength={160} required />
+            <Input
+              value={value.nokFullName}
+              onChange={(e) => onChange({ nokFullName: e.target.value })}
+              maxLength={160}
+              required
+            />
           </Field>
           <Field label="Relationship">
-            <Input value={value.nokRelationship} onChange={(e) => onChange({ nokRelationship: e.target.value })} maxLength={60} required />
+            <Input
+              value={value.nokRelationship}
+              onChange={(e) => onChange({ nokRelationship: e.target.value })}
+              maxLength={60}
+              required
+            />
           </Field>
           <Field label="Phone number">
-            <Input value={value.nokTelephone} onChange={(e) => onChange({ nokTelephone: e.target.value })} maxLength={40} required />
+            <Input
+              value={value.nokTelephone}
+              onChange={(e) => onChange({ nokTelephone: e.target.value })}
+              maxLength={40}
+              required
+            />
           </Field>
           <Field label="Address">
-            <Input value={value.nokAddress} onChange={(e) => onChange({ nokAddress: e.target.value })} maxLength={300} required />
+            <Input
+              value={value.nokAddress}
+              onChange={(e) => onChange({ nokAddress: e.target.value })}
+              maxLength={300}
+              required
+            />
           </Field>
         </div>
       </div>
@@ -334,7 +446,17 @@ function TravelInsurance() {
   useEffect(() => {
     setPrice(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [destinationCountryId, travelPlanId, coverBegins, coverEnds, purpose, isRoundTrip, coverType, childrenCount, lead?.dateOfBirth]);
+  }, [
+    destinationCountryId,
+    travelPlanId,
+    coverBegins,
+    coverEnds,
+    purpose,
+    isRoundTrip,
+    coverType,
+    childrenCount,
+    lead?.dateOfBirth,
+  ]);
 
   const canPrice =
     countryId > 0 &&
@@ -445,9 +567,15 @@ function TravelInsurance() {
         description="Get an instant quote and buy your Sanlam Allianz travel policy online — individual or family, Schengen-compliant and worldwide cover."
       >
         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-          <span className="flex items-center gap-2"><Plane className="h-4 w-4 text-orange" /> Trip protection</span>
-          <span className="flex items-center gap-2"><Luggage className="h-4 w-4 text-orange" /> Lost baggage</span>
-          <span className="flex items-center gap-2"><HeartPulse className="h-4 w-4 text-orange" /> Medical cover</span>
+          <span className="flex items-center gap-2">
+            <Plane className="h-4 w-4 text-orange" /> Trip protection
+          </span>
+          <span className="flex items-center gap-2">
+            <Luggage className="h-4 w-4 text-orange" /> Lost baggage
+          </span>
+          <span className="flex items-center gap-2">
+            <HeartPulse className="h-4 w-4 text-orange" /> Medical cover
+          </span>
         </div>
       </PageHero>
 
@@ -510,7 +638,10 @@ function TravelInsurance() {
                       ))}
                     </select>
                   </Field>
-                  <Field label="Travel plan" hint={countryId ? undefined : "Choose a destination first"}>
+                  <Field
+                    label="Travel plan"
+                    hint={countryId ? undefined : "Choose a destination first"}
+                  >
                     <select
                       className={selectClass}
                       value={travelPlanId}
@@ -518,7 +649,9 @@ function TravelInsurance() {
                       disabled={!countryId || plans.isPending}
                       required
                     >
-                      <option value="">{plans.isPending && countryId ? "Loading plans…" : "Select plan"}</option>
+                      <option value="">
+                        {plans.isPending && countryId ? "Loading plans…" : "Select plan"}
+                      </option>
                       {(plans.data ?? []).map((p) => (
                         <option key={p.id} value={String(p.id)}>
                           {p.name}
@@ -527,13 +660,28 @@ function TravelInsurance() {
                     </select>
                   </Field>
                   <Field label="Cover start date">
-                    <Input type="date" value={coverBegins} onChange={(e) => setCoverBegins(e.target.value)} required />
+                    <Input
+                      type="date"
+                      value={coverBegins}
+                      onChange={(e) => setCoverBegins(e.target.value)}
+                      required
+                    />
                   </Field>
                   <Field label="Cover end date">
-                    <Input type="date" value={coverEnds} onChange={(e) => setCoverEnds(e.target.value)} required />
+                    <Input
+                      type="date"
+                      value={coverEnds}
+                      onChange={(e) => setCoverEnds(e.target.value)}
+                      required
+                    />
                   </Field>
                   <Field label="Purpose of travel">
-                    <select className={selectClass} value={purpose} onChange={(e) => setPurpose(e.target.value)} required>
+                    <select
+                      className={selectClass}
+                      value={purpose}
+                      onChange={(e) => setPurpose(e.target.value)}
+                      required
+                    >
                       {TRAVEL_PURPOSES.map((p) => (
                         <option key={p} value={p}>
                           {p}
@@ -563,21 +711,47 @@ function TravelInsurance() {
                   ) : null}
                   <Field label="Trip type">
                     <label className="flex h-11 items-center gap-2 text-sm text-navy-soft">
-                      <input type="checkbox" checked={isRoundTrip} onChange={(e) => setIsRoundTrip(e.target.checked)} />
+                      <input
+                        type="checkbox"
+                        checked={isRoundTrip}
+                        onChange={(e) => setIsRoundTrip(e.target.checked)}
+                      />
                       Return trip (round trip)
                     </label>
                   </Field>
                 </div>
 
                 <div className="mt-4 grid gap-4 md:grid-cols-3">
-                  <Field label={coverType === "family" ? "Lead traveller date of birth" : "Traveller date of birth"}>
-                    <Input type="date" value={lead?.dateOfBirth ?? ""} onChange={(e) => setTraveller(0, { dateOfBirth: e.target.value })} required />
+                  <Field
+                    label={
+                      coverType === "family"
+                        ? "Lead traveller date of birth"
+                        : "Traveller date of birth"
+                    }
+                  >
+                    <Input
+                      type="date"
+                      value={lead?.dateOfBirth ?? ""}
+                      onChange={(e) => setTraveller(0, { dateOfBirth: e.target.value })}
+                      required
+                    />
                   </Field>
                   <Field label="Email">
-                    <Input type="email" value={lead?.email ?? ""} onChange={(e) => setTraveller(0, { email: e.target.value })} maxLength={200} required />
+                    <Input
+                      type="email"
+                      value={lead?.email ?? ""}
+                      onChange={(e) => setTraveller(0, { email: e.target.value })}
+                      maxLength={200}
+                      required
+                    />
                   </Field>
                   <Field label="Phone number">
-                    <Input value={lead?.telephone ?? ""} onChange={(e) => setTraveller(0, { telephone: e.target.value })} maxLength={40} required />
+                    <Input
+                      value={lead?.telephone ?? ""}
+                      onChange={(e) => setTraveller(0, { telephone: e.target.value })}
+                      maxLength={40}
+                      required
+                    />
                   </Field>
                 </div>
 
@@ -585,7 +759,9 @@ function TravelInsurance() {
                   <div className="mt-5">
                     <Button type="submit" size="lg" disabled={!canPrice || preview.isPending}>
                       {preview.isPending ? (
-                        <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Getting price…</>
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Getting price…
+                        </>
                       ) : (
                         <>Get my price</>
                       )}
@@ -598,33 +774,46 @@ function TravelInsurance() {
                 <>
                   <div className="rounded-2xl border border-orange/30 bg-orange-tint p-5">
                     <p className="text-sm font-medium text-navy">
-                      Your travel insurance premium{coverType === "family" ? ` (${travellerTarget} travellers)` : ""}
+                      Your travel insurance premium
+                      {coverType === "family" ? ` (${travellerTarget} travellers)` : ""}
                     </p>
                     <p className="mt-1 text-3xl font-extrabold text-navy">
                       {formatMoney(price.amount, price.currency)}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Underwritten by Sanlam Allianz. Complete the traveller details below to continue to secure payment.
+                      Underwritten by Sanlam Allianz. Complete the traveller details below to
+                      continue to secure payment.
                     </p>
                   </div>
 
                   {coverType === "family" ? (
                     <p className="rounded-xl border border-sky/30 bg-sky-tint/40 p-4 text-sm text-navy-soft">
-                      Note: all family members must share the <strong>same surname</strong> (required by the insurer).
+                      Note: all family members must share the <strong>same surname</strong>{" "}
+                      (required by the insurer).
                     </p>
                   ) : null}
 
                   {travellers.map((t, i) => (
-                    <section key={i} className="rounded-2xl border border-border bg-card p-5 shadow-sm md:p-6">
-                      <h2 className="mb-4 text-lg font-bold text-navy">{travellerLabel(i)} details</h2>
-                      <TravellerFields value={t} onChange={(patch) => setTraveller(i, patch)} opt={opt} />
+                    <section
+                      key={i}
+                      className="rounded-2xl border border-border bg-card p-5 shadow-sm md:p-6"
+                    >
+                      <h2 className="mb-4 text-lg font-bold text-navy">
+                        {travellerLabel(i)} details
+                      </h2>
+                      <TravellerFields
+                        value={t}
+                        onChange={(patch) => setTraveller(i, patch)}
+                        opt={opt}
+                      />
                     </section>
                   ))}
 
                   {!signedIn ? (
                     <div className="rounded-2xl border border-border bg-card p-5 text-center shadow-sm">
                       <p className="text-sm text-muted-foreground">
-                        Please sign in to complete your purchase — your policy and certificate will be saved to your account.
+                        Please sign in to complete your purchase — your policy and certificate will
+                        be saved to your account.
                       </p>
                       <Button asChild size="lg" className="mt-4">
                         <Link to="/auth" search={{ redirect: "/travel-insurance" }}>
@@ -642,13 +831,20 @@ function TravelInsurance() {
                           onChange={(e) => setConsent(e.target.checked)}
                           required
                         />
-                        I confirm the details are correct and authorise Amazingfly to arrange this Sanlam Allianz policy.
+                        I confirm the details are correct and authorise Amazingfly to arrange this
+                        Sanlam Allianz policy.
                       </label>
                       <Button type="submit" size="lg" disabled={!consent || create.isPending}>
                         {create.isPending ? (
-                          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Preparing payment…</>
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Preparing payment…
+                          </>
                         ) : (
-                          <><Lock className="mr-2 h-4 w-4" /> Pay {formatMoney(price.amount, price.currency)} &amp; get policy <ArrowRight className="ml-2 h-4 w-4" /></>
+                          <>
+                            <Lock className="mr-2 h-4 w-4" /> Pay{" "}
+                            {formatMoney(price.amount, price.currency)} &amp; get policy{" "}
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                          </>
                         )}
                       </Button>
                     </div>

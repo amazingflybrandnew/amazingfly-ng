@@ -28,10 +28,13 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function htmlPage(body: string, status = 200): Response {
-  return new Response(`<!doctype html><html><head><meta charset="utf-8" /><title>Card verification</title></head><body style="font-family:system-ui,sans-serif;padding:24px;color:#13233f">${body}</body></html>`, {
-    status,
-    headers: { "Content-Type": "text/html; charset=utf-8" },
-  });
+  return new Response(
+    `<!doctype html><html><head><meta charset="utf-8" /><title>Card verification</title></head><body style="font-family:system-ui,sans-serif;padding:24px;color:#13233f">${body}</body></html>`,
+    {
+      status,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    },
+  );
 }
 
 export const Route = createFileRoute("/api/public/hotels/ratehawk/start-3ds")({
@@ -44,12 +47,13 @@ export const Route = createFileRoute("/api/public/hotels/ratehawk/start-3ds")({
         const { ratehawkExchange } = await import("@/lib/ratehawk.server");
         let exchange;
         try {
-          exchange = await ratehawkExchange(
-            "/api/b2b/v3/hotel/order/booking/finish/status/",
-            { partner_order_id: order },
-          );
+          exchange = await ratehawkExchange("/api/b2b/v3/hotel/order/booking/finish/status/", {
+            partner_order_id: order,
+          });
         } catch {
-          return htmlPage("<p>Could not reach the payment provider. Please close this tab and click “Complete 3-D Secure” again.</p>");
+          return htmlPage(
+            "<p>Could not reach the payment provider. Please close this tab and click “Complete 3-D Secure” again.</p>",
+          );
         }
 
         const root = asRecord(exchange.responseJson);
@@ -66,10 +70,13 @@ export const Route = createFileRoute("/api/public/hotels/ratehawk/start-3ds")({
 
         const inputs = Object.entries(fields)
           .filter(([, value]) => ["string", "number", "boolean"].includes(typeof value))
-          .map(([name, value]) => `<input type="hidden" name="${esc(name)}" value="${esc(value)}" />`)
+          .map(
+            ([name, value]) => `<input type="hidden" name="${esc(name)}" value="${esc(value)}" />`,
+          )
           .join("");
 
-        const method = typeof data3ds["method"] === "string" ? (data3ds["method"] as string) : "post";
+        const method =
+          typeof data3ds["method"] === "string" ? (data3ds["method"] as string) : "post";
         return htmlPage(
           `<p>Click the button below to open your bank's secure verification (3-D Secure) page and approve with the OTP sent to your card's phone.</p>` +
             `<form id="tds" method="${esc(method)}" action="${esc(actionUrl)}">${inputs}` +
