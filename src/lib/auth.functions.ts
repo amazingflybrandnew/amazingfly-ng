@@ -180,26 +180,51 @@ export const completePasswordReset = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) =>
     z
       .object({
-  access_token: z.string().min(10).max(4000),
-  refresh_token: z.string().min(10).max(4000),
-  password: z.string().min(8).max(72),
-})
+        access_token: z.string().min(10).max(4000),
+        // Older pages sent this too; it is not needed.
+        refresh_token: z.string().min(10).max(4000).optional(),
+        password: z.string().min(8).max(72),
+      })
       .strict()
       .parse(data),
   )
   .handler(async ({ data }): Promise<AuthResult> => {
-    const { createUserClient } = await import("./auth.server");
-    const client = createUserClient(data.access_token);
+    // Updates the password straight through Supabase Auth with the recovery
+    // access token from the emailed link (what supabase-js updateUser does,
+    // without needing a stored session or a refresh token).
+    const url = process.env["EXTERNAL_SUPABASE_URL"];
+    const key = process.env["EXTERNAL_SUPABASE_PUBLISHABLE_KEY"];
+    if (!url || !key) return { ok: false, message: "Password reset is unavailable right now." };
 
-await client.auth.setSession({
-  access_token: data.access_token,
-  refresh_token: data.refresh_token,
-});
+    let res: Response;
+    try {
+      res = await fetch(`${url}/auth/v1/user`, {
+        method: "PUT",
+        headers: {
+          apikey: key,
+          Authorization: `Bearer ${data.access_token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ password: data.password }),
+      });
+    } catch {
+      return { ok: false, message: "Could not reach the sign-in service. Please try again." };
+    }
 
-const { error } = await client.auth.updateUser({
-  password: data.password,
-});
-    if (error) return { ok: false, message: error.message };
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      const reason = [body["msg"], body["message"], body["error_description"]].find(
+        (v): v is string => typeof v === "string" && v.length > 0,
+      );
+      if (res.status === 401 || res.status === 403) {
+        return {
+          ok: false,
+          message: "This reset link has expired. Request a new one from the sign-in page.",
+        };
+      }
+      return { ok: false, message: reason ?? "Could not update the password. Please try again." };
+    }
+
     // A new password signs the account out on every device.
     const { revokeSession } = await import("./auth.server");
     await revokeSession(data.access_token, "global");
