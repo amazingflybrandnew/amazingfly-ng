@@ -589,7 +589,7 @@ export async function sendCustomerReply(
   if (!row) return { ok: false, message: "Request not found." };
 
   const supabase = await admin();
-  const { error } = await supabase.from("customer_messages").upsert({
+  const { data: inserted, error } = await supabase.from("customer_messages").upsert({
     request_id: requestId,
     user_id: user.id,
     email: user.email,
@@ -598,8 +598,19 @@ export async function sendCustomerReply(
     body,
     client_message_id: clientMessageId,
     read_by_customer: true,
-  }, { onConflict: "client_message_id", ignoreDuplicates: true });
+  }, { onConflict: "client_message_id", ignoreDuplicates: true })
+    .select("id");
   if (error) return { ok: false, message: error.message };
+  // Only alert for a newly stored message, not a retried duplicate.
+  if (inserted?.length) {
+    await alertAdminOfCustomerMessage({
+      customerName: String(row["full_name"] ?? ""),
+      customerEmail: user.email,
+      body,
+      requestId,
+      requestReference: String(row["request_reference"] ?? "") || null,
+    });
+  }
   return { ok: true };
 }
 
@@ -655,7 +666,7 @@ export async function sendLiveChatReply(
     String((profile as Record<string, unknown> | null)?.["full_name"] ?? "").trim() ||
     user.email;
 
-  const { error } = await supabase.from("customer_messages").upsert({
+  const { data: inserted, error } = await supabase.from("customer_messages").upsert({
     request_id: null,
     user_id: user.id,
     email: user.email,
@@ -665,7 +676,24 @@ export async function sendLiveChatReply(
     client_message_id: clientMessageId,
     read_by_customer: true,
     read_by_admin: false,
-  }, { onConflict: "client_message_id", ignoreDuplicates: true });
+  }, { onConflict: "client_message_id", ignoreDuplicates: true })
+    .select("id");
   if (error) return { ok: false, message: error.message };
+  // Only alert for a newly stored message, not a retried duplicate.
+  if (inserted?.length) {
+    await alertAdminOfCustomerMessage({ customerName: name, customerEmail: user.email, body });
+  }
   return { ok: true };
+}
+
+/** Emails the operations inbox; a failed alert never blocks the customer's message. */
+async function alertAdminOfCustomerMessage(
+  input: Parameters<typeof import("./notifications.server").notifyAdminCustomerMessage>[0],
+) {
+  try {
+    const { notifyAdminCustomerMessage } = await import("./notifications.server");
+    await notifyAdminCustomerMessage(input);
+  } catch (error) {
+    console.error("[live-chat] admin alert failed", error);
+  }
 }

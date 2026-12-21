@@ -8,45 +8,13 @@ const certificationScenario = z
   .nullable()
   .optional();
 
-const guestSchema = z.object({
-  firstName: z.string().trim().min(1).max(80),
-  lastName: z.string().trim().min(1).max(80),
-});
-
-const createInput = z
-  .object({
-    bookHash: z.string().trim().min(1).max(2000),
-    requestId: z.string().trim().uuid().nullable().optional(),
-    certificationScenario,
-  })
-  .strict();
-
 const partnerOrderId = z.string().trim().min(3).max(256);
-
-const startInput = z
-  .object({
-    partnerOrderId,
-    email: z.string().trim().email().max(160),
-    phone: z.string().trim().min(6).max(32),
-    guests: z.array(guestSchema).min(1).max(10),
-    amount: z.number().nonnegative(),
-    currency: z.string().trim().min(3).max(3),
-    paymentType: z.literal("deposit"),
-    comment: z.string().trim().max(500).optional(),
-  })
-  .strict();
 
 const checkInput = z.object({ partnerOrderId }).strict();
 const requestInput = z.object({ request_id: z.string().uuid() }).strict();
 const reserveInput = z
   .object({ request_id: z.string().uuid(), certificationScenario })
   .strict();
-
-export type CreateBookingPayload =
-  | { ok: true; partnerOrderId: string; orderId: string; itemId: string | null }
-  | { ok: false; error: string };
-
-export type SimpleBookingPayload = { ok: true } | { ok: false; error: string };
 
 export type CheckBookingPayload =
   | {
@@ -84,73 +52,6 @@ function currentRequestIp(): string | undefined {
     undefined
   );
 }
-
-export const createHotelBooking = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => createInput.parse(data))
-  .handler(async ({ data }): Promise<CreateBookingPayload> => {
-    const { createBookingProcess } = await import("./hotel-booking.server");
-    try {
-      const created = await createBookingProcess({
-        bookHash: data.bookHash,
-        requestId: data.requestId ?? null,
-        certificationScenario: data.certificationScenario ?? null,
-        userIp: currentRequestIp(),
-      });
-      return {
-        ok: true,
-        partnerOrderId: created.partnerOrderId,
-        orderId: created.orderId,
-        itemId: created.itemId,
-      };
-    } catch (error) {
-      console.error("[Hotels] create booking failed", error);
-      return { ok: false, error: toMessage(error, "We could not start this booking.") };
-    }
-  });
-
-export const startHotelBooking = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => startInput.parse(data))
-  .handler(async ({ data }): Promise<SimpleBookingPayload> => {
-    const { startBookingProcess } = await import("./hotel-booking.server");
-    try {
-      await startBookingProcess({
-        partnerOrderId: data.partnerOrderId,
-        email: data.email,
-        phone: data.phone,
-        guests: data.guests,
-        amount: data.amount,
-        currency: data.currency,
-        paymentType: data.paymentType,
-        comment: data.comment ?? "",
-      });
-      return { ok: true };
-    } catch (error) {
-      console.error("[Hotels] start booking failed", error);
-      return { ok: false, error: toMessage(error, "We could not confirm this booking.") };
-    }
-  });
-
-export const checkHotelBooking = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => checkInput.parse(data))
-  .handler(async ({ data }): Promise<CheckBookingPayload> => {
-    const { checkBookingProcess } = await import("./hotel-booking.server");
-    try {
-      const result = await checkBookingProcess(data.partnerOrderId);
-      return {
-        ok: true,
-        status:
-          result.status === "created" || result.status === "started"
-            ? "processing"
-            : result.status,
-        providerStatus: result.providerStatus,
-        percent: result.percent,
-        message: result.message,
-      };
-    } catch (error) {
-      console.error("[Hotels] check booking failed", error);
-      return { ok: false, error: toMessage(error, "We could not read the booking status.") };
-    }
-  });
 
 /**
  * Called by the 3-D Secure return page: keeps polling booking/finish/status

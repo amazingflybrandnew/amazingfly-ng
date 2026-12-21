@@ -25,6 +25,7 @@ export type AutomationEvent =
   | "hotel_booking_failed_refund"
   | "admin_hotel_booking_issue"
   | "admin_payment_received"
+  | "admin_customer_message"
   | "quotation_ready"
   | "request_completed";
 
@@ -810,6 +811,47 @@ export async function notifyHotelBookingCancelled(input: { requestId: string }) 
         title: "Your hotel booking has been cancelled",
         message: `Hotel booking ${who.reference} has been cancelled.`,
       },
+    },
+  );
+}
+
+/**
+ * Alerts the operations team to a new customer message (live chat or a
+ * request thread). Without this, messages only appeared in /admin/messages
+ * and could sit unread for days.
+ */
+export async function notifyAdminCustomerMessage(input: {
+  customerName: string;
+  customerEmail: string;
+  body: string;
+  requestId?: string | null;
+  requestReference?: string | null;
+}) {
+  const where = input.requestReference
+    ? `on request ${input.requestReference}`
+    : "in live chat";
+  const text = input.body.length > 2000 ? `${input.body.slice(0, 2000)}…` : input.body;
+  await sendAutomated(
+    {
+      to: ADMIN_RECIPIENT,
+      kind: "admin_customer_message",
+      subject: `New customer message ${where} - ${input.customerName || input.customerEmail}`,
+      body: lines(
+        `A customer sent a new message ${where}.`,
+        "",
+        `Customer: ${input.customerName || "-"} <${input.customerEmail || "-"}>`,
+        ...(input.requestReference ? [`Reference: ${input.requestReference}`] : []),
+        "",
+        "Message:",
+        text,
+        "",
+        "Reply from the admin area: https://www.amazingfly.ng/admin/messages",
+      ),
+    },
+    {
+      requestId: input.requestId ?? null,
+      reference: input.requestReference ?? null,
+      inApp: false,
     },
   );
 }
