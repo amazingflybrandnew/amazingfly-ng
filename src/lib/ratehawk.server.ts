@@ -256,7 +256,9 @@ async function postViaProxy(
           Connection: "close",
           "Content-Length": String(Buffer.byteLength(body)),
         },
-        agent: false,
+        // No `agent` here: with `agent: false` Node creates a fresh agent that
+        // ignores createConnection and dials RateHawk directly, so requests left
+        // from the host's own (non-whitelisted) IP instead of through the tunnel.
         createConnection: () => tlsSocket,
         timeout: timeoutMs,
       },
