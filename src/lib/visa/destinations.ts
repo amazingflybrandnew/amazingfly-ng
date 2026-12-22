@@ -592,6 +592,7 @@ const FIXED_PACKAGE_PRICES: Record<string, number> = {
   morocco: 300000,
   uganda: 180000,
   kenya: 150000,
+  malaysia: 450000,
 };
 
 function applyPricingRules(d: VisaDestination): VisaDestination {
