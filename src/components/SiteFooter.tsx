@@ -3,6 +3,7 @@ import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import amazingflyLogo from "@/assets/amazingfly-logo.jpeg";
 import { publicServices } from "@/data/services";
 import { contactDetails } from "@/data/contact";
+import { openCookieSettings } from "@/lib/consent";
 
 const companyLinks = [
   { label: "Home", to: "/" as const },
@@ -16,6 +17,7 @@ const policyLinks = [
   { label: "Terms", to: "/terms" as const },
   { label: "Refund Policy", to: "/refund-policy" as const },
   { label: "Disclaimer", to: "/disclaimer" as const },
+  { label: "Cookie Policy", to: "/cookie-policy" as const },
 ];
 
 export function SiteFooter() {
@@ -67,7 +69,10 @@ export function SiteFooter() {
           <ul className="mt-5 space-y-3">
             {companyLinks.map((link) => (
               <li key={link.to}>
-                <Link to={link.to} className="text-sm text-white/75 transition-colors hover:text-orange">
+                <Link
+                  to={link.to}
+                  className="text-sm text-white/75 transition-colors hover:text-orange"
+                >
                   {link.label}
                 </Link>
               </li>
@@ -77,11 +82,23 @@ export function SiteFooter() {
           <ul className="mt-5 space-y-3">
             {policyLinks.map((link) => (
               <li key={link.to}>
-                <Link to={link.to} className="text-sm text-white/75 transition-colors hover:text-orange">
+                <Link
+                  to={link.to}
+                  className="text-sm text-white/75 transition-colors hover:text-orange"
+                >
                   {link.label}
                 </Link>
               </li>
             ))}
+            <li>
+              <button
+                type="button"
+                onClick={openCookieSettings}
+                className="text-sm text-white/75 transition-colors hover:text-orange"
+              >
+                Cookie settings
+              </button>
+            </li>
           </ul>
         </div>
 
@@ -107,7 +124,10 @@ export function SiteFooter() {
             </li>
             <li className="flex items-start gap-3">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
-              <a href={contactDetails.emailHref} className="break-all transition-colors hover:text-orange">
+              <a
+                href={contactDetails.emailHref}
+                className="break-all transition-colors hover:text-orange"
+              >
                 Email: {contactDetails.email}
               </a>
             </li>

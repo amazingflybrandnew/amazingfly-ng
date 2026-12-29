@@ -20,6 +20,8 @@ const GA_MEASUREMENT_ID =
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LiveChatWidget } from "@/components/LiveChatWidget";
+import { CookieBanner } from "@/components/CookieBanner";
+import { applyStoredConsent } from "@/lib/consent";
 
 function NotFoundComponent() {
   return (
@@ -81,7 +83,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => {
-    const gaId = GA_MEASUREMENT_ID;
     const gscToken =
       (import.meta.env["VITE_GSC_VERIFICATION"] as string | undefined) ||
       "OSg-lijtUCeYVfMUdSXdWb0GRZeuMa-sklyvvkNdPnY";
@@ -136,16 +137,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
         },
       ],
-      ...(gaId
-        ? {
-            scripts: [
-              { src: `https://www.googletagmanager.com/gtag/js?id=${gaId}`, async: true },
-              {
-                children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`,
-              },
-            ],
-          }
-        : {}),
+      // Google Analytics is not loaded here: it loads only after the visitor
+      // accepts cookies (see CookieBanner and src/lib/consent.ts).
     };
   },
   shellComponent: RootShell,
@@ -172,8 +165,13 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
 
-  // Send a GA4 page_view on client-side route changes (initial load is sent by
-  // the gtag config above). No-op when GA isn't configured.
+  // Load Analytics for visitors who already accepted cookies.
+  useEffect(() => {
+    applyStoredConsent(GA_MEASUREMENT_ID);
+  }, []);
+
+  // Send a GA4 page_view on client-side route changes (the first page view is
+  // sent when Analytics loads). No-op until the visitor accepts cookies.
   useEffect(() => {
     const gaId = GA_MEASUREMENT_ID;
     if (!gaId) return;
@@ -199,6 +197,7 @@ function RootComponent() {
         </main>
         <SiteFooter />
         <LiveChatWidget />
+        <CookieBanner gaId={GA_MEASUREMENT_ID} />
       </div>
     </QueryClientProvider>
   );
