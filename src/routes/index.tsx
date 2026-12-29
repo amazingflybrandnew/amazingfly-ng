@@ -177,7 +177,7 @@ function Home() {
     <>
       <HomeHero customerSuccesses={customerSuccesses} />
 
-      <section id="services" aria-labelledby="services-heading" className="bg-[#f7fbff]">
+      <section id="services" aria-labelledby="services-heading" className="bg-[linear-gradient(180deg,#e8f0fc_0%,#f1eefb_55%,#fcefe5_100%)]">
         <div className="container-page section-y">
           <h2 id="services-heading" className="text-3xl font-extrabold text-[#123c73] md:text-4xl">
             What do you need today?

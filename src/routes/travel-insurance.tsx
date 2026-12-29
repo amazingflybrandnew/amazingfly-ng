@@ -4,7 +4,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ShieldCheck, Plane, HeartPulse, Luggage, Loader2, ArrowRight, Lock } from "lucide-react";
 
-import { PageHero } from "@/components/PageParts";
+import { PageHero, PhotoBackdrop } from "@/components/PageParts";
+import { serviceImages } from "@/lib/service-images";
 import { ComingSoon } from "@/components/ComingSoon";
 import { isServiceLive } from "@/lib/launch";
 import { Button } from "@/components/ui/button";
@@ -561,7 +562,7 @@ function TravelInsurance() {
         : `Child ${i - noOfPeople + 1}`;
 
   return (
-    <>
+    <PhotoBackdrop image={serviceImages.traveller} position="center 25%">
       <PageHero
         eyebrow="Travel Documents"
         title="Travel Insurance"
@@ -862,6 +863,6 @@ function TravelInsurance() {
           )}
         </div>
       </div>
-    </>
+    </PhotoBackdrop>
   );
 }

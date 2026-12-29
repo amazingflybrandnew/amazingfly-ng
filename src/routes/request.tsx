@@ -1,7 +1,8 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 
-import { PageHero } from "@/components/PageParts";
+import { PageHero, PhotoBackdrop } from "@/components/PageParts";
+import { requestImage } from "@/lib/service-images";
 import { RequestWizard } from "@/components/RequestWizard";
 import { useSessionQuery } from "@/components/AccountShell";
 
@@ -63,7 +64,7 @@ function RequestPage() {
   const redirectTarget = `/request${redirectParams.size ? `?${redirectParams.toString()}` : ""}`;
 
   return (
-    <>
+    <PhotoBackdrop image={requestImage(service)}>
       <PageHero
         eyebrow="Travel requests"
         title="Start a Travel Request"
@@ -92,6 +93,6 @@ function RequestPage() {
           </>
         )}
       </section>
-    </>
+    </PhotoBackdrop>
   );
 }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageHero } from "@/components/PageParts";
+import { PageHero, PhotoBackdrop } from "@/components/PageParts";
+import { serviceImages } from "@/lib/service-images";
 import { Disclaimer } from "@/components/PageParts";
 import { FlightSearch } from "@/components/FlightSearch";
 
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/flights")({
 
 function FlightsPage() {
   return (
-    <>
+    <PhotoBackdrop image={serviceImages.flights} position="center 60%">
       <PageHero
         eyebrow="Flights"
         title="Find your perfect flight"
@@ -44,6 +45,6 @@ function FlightsPage() {
           </Disclaimer>
         </div>
       </section>
-    </>
+    </PhotoBackdrop>
   );
 }

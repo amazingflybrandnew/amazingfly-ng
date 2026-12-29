@@ -4,7 +4,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Plane, Loader2, ArrowRight, CheckCircle2, Plus, Trash2, ShieldCheck, Clock } from "lucide-react";
 
-import { PageHero } from "@/components/PageParts";
+import { PageHero, PhotoBackdrop } from "@/components/PageParts";
+import { serviceImages } from "@/lib/service-images";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -157,7 +158,7 @@ function FlightCharterPage() {
   }
 
   return (
-    <>
+    <PhotoBackdrop image={serviceImages.flights} position="center 60%">
       <PageHero
         eyebrow="Flight Charter"
         title="Charter a Private Flight"
@@ -379,6 +380,6 @@ function FlightCharterPage() {
           </form>
         </div>
       </div>
-    </>
+    </PhotoBackdrop>
   );
 }

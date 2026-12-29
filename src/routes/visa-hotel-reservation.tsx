@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { Disclaimer, PageHero } from "@/components/PageParts";
+import { Disclaimer, PageHero, PhotoBackdrop } from "@/components/PageParts";
+import { serviceImages } from "@/lib/service-images";
 import { VisaHotelReservationSearch } from "@/components/VisaHotelReservationSearch";
 
 export const Route = createFileRoute("/visa-hotel-reservation")({
@@ -62,7 +63,7 @@ function VisaHotelReservationPage() {
   };
 
   return (
-    <>
+    <PhotoBackdrop image={serviceImages.hotels}>
       <PageHero
         eyebrow="Visa travel documents"
         title="Hotel reservation for your visa application"
@@ -85,10 +86,13 @@ function VisaHotelReservationPage() {
         />
         <div className="mt-10 max-w-4xl">
           <Disclaimer>
-            The ₦15,000 charge is an Amazingfly processing and documentation service fee, not a hotel deposit and not part-payment of the accommodation. Hotel rates, cancellation rules and reservation status remain subject to the accommodation provider. Amazingfly does not guarantee visa approval.
+            The ₦15,000 charge is an Amazingfly processing and documentation service fee, not a
+            hotel deposit and not part-payment of the accommodation. Hotel rates, cancellation rules
+            and reservation status remain subject to the accommodation provider. Amazingfly does not
+            guarantee visa approval.
           </Disclaimer>
         </div>
       </section>
-    </>
+    </PhotoBackdrop>
   );
 }

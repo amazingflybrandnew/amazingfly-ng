@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageHero, Disclaimer } from "@/components/PageParts";
+import { PageHero, PhotoBackdrop, Disclaimer } from "@/components/PageParts";
+import { serviceImages } from "@/lib/service-images";
 import { HotelSearch } from "@/components/HotelSearch";
 import { ComingSoon } from "@/components/ComingSoon";
 import { isServiceLive } from "@/lib/launch";
@@ -39,7 +40,7 @@ function HotelsPage() {
   }
 
   return (
-    <>
+    <PhotoBackdrop image={serviceImages.hotels}>
       <PageHero
         eyebrow="Hotels"
         title="Find your perfect stay"
@@ -55,6 +56,6 @@ function HotelsPage() {
           </Disclaimer>
         </div>
       </section>
-    </>
+    </PhotoBackdrop>
   );
 }

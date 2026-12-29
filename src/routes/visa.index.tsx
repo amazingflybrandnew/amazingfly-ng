@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Globe2, MapPin } from "lucide-react";
 
-import { PageHero } from "@/components/PageParts";
+import { PageHero, PhotoBackdrop } from "@/components/PageParts";
+import { serviceImages } from "@/lib/service-images";
 import { visaDestinationsByRegion, type VisaDestination } from "@/lib/visa/destinations";
 
 export const Route = createFileRoute("/visa/")({
@@ -97,7 +98,7 @@ function Section({
 
 function VisaIndexPage() {
   return (
-    <>
+    <PhotoBackdrop image={serviceImages.visa}>
       <PageHero
         eyebrow="Visa services"
         title="Where do you want to go?"
@@ -118,6 +119,6 @@ function VisaIndexPage() {
           route="evisa"
         />
       </div>
-    </>
+    </PhotoBackdrop>
   );
 }
