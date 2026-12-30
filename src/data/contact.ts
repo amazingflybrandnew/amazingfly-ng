@@ -1,8 +1,8 @@
 export const contactDetails = {
-  phoneDisplay: "08145291800",
-  phoneHref: "tel:+2348145291800",
-  whatsappDisplay: "08145291800",
-  whatsappHref: "https://wa.me/2348145291800",
+  phoneDisplay: "09101528922",
+  phoneHref: "tel:+2349101528922",
+  whatsappDisplay: "09101528922",
+  whatsappHref: "https://wa.me/2349101528922",
   email: "amazingflyinternational@gmail.com",
   emailHref: "mailto:amazingflyinternational@gmail.com",
   address: "Suite D25, Kaita Plaza, Gwagwalada, Abuja, Nigeria",
